@@ -218,6 +218,66 @@ function longship(col){
 }
 {const a=longship('#d9392c');a.position.set(S[0].x-30,0,S[0].z+16);a.rotation.y=.4;scene.add(a);const b=longship('#c8a874');b.position.set(S[18].x+10,0,S[18].z+26);b.rotation.y=1.6;scene.add(b)}
 
+// ---------- navigation: walkability grid, A* and path smoothing ----------
+const CS=2,GW=Math.ceil(TX/CS),GD=Math.ceil(TZ/CS),NB=new Uint8Array(GW*GD);
+const gx=x=>Math.max(0,Math.min(GW-1,Math.floor((x+TX/2)/CS))),gz=z=>Math.max(0,Math.min(GD-1,Math.floor((z+TZ/2)/CS)));
+const ccx=ix=>-TX/2+(ix+.5)*CS,ccz=iz=>-TZ/2+(iz+.5)*CS;
+for(let iz=0;iz<GD;iz++)for(let ix=0;ix<GW;ix++)if(getH(ccx(ix),ccz(iz))<-.3)NB[iz*GW+ix]=1;
+for(const c of colliders){const e=Math.max(c.hx,c.hz)+1.5;
+  for(let iz=gz(c.z-e);iz<=gz(c.z+e);iz++)for(let ix=gx(c.x-e);ix<=gx(c.x+e);ix++){const dx=ccx(ix)-c.x,dz=ccz(iz)-c.z,lx=dx*c.c-dz*c.s,lz=dx*c.s+dz*c.c;if(Math.abs(lx)<c.hx+.6&&Math.abs(lz)<c.hz+.6)NB[iz*GW+ix]=1}}
+for(const r of rings){const e=r.r+2;
+  for(let iz=gz(r.z-e);iz<=gz(r.z+e);iz++)for(let ix=gx(r.x-e);ix<=gx(r.x+e);ix++){const dx=ccx(ix)-r.x,dz=ccz(iz)-r.z,d=Math.hypot(dx,dz);if(Math.abs(d-r.r)>1.3)continue;const da=Math.abs(((Math.atan2(dz,dx)-r.gate+PI*3)%(PI*2))-PI);if(da*r.r>=2.4)NB[iz*GW+ix]=1}}
+const blocked=(x,z)=>NB[gz(z)*GW+gx(x)]===1;
+function los(x0,z0,x1,z1){const d=Math.hypot(x1-x0,z1-z0),n=Math.ceil(d/.8);for(let k=1;k<=n;k++){const t=k/n;if(blocked(x0+(x1-x0)*t,z0+(z1-z0)*t))return false}return true}
+function freeCell(ix,iz){for(let r=0;r<=8;r++)for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dz))!==r)continue;const x=ix+dx,z=iz+dz;if(x<0||z<0||x>=GW||z>=GD)continue;if(!NB[z*GW+x])return z*GW+x}return -1}
+const gS=new Float32Array(GW*GD),stamp=new Uint32Array(GW*GD),par=new Int32Array(GW*GD),clo=new Uint32Array(GW*GD);let gen=0;
+const hI=[],hF=[];
+function hPush(i,f){let k=hI.length;hI.push(i);hF.push(f);while(k>0){const p=(k-1)>>1;if(hF[p]<=f)break;hI[k]=hI[p];hF[k]=hF[p];k=p}hI[k]=i;hF[k]=f}
+function hPop(){const top=hI[0],li=hI.pop(),lf=hF.pop();if(hI.length){let k=0;const n=hI.length;for(;;){let c=2*k+1;if(c>=n)break;if(c+1<n&&hF[c+1]<hF[c])c++;if(hF[c]>=lf)break;hI[k]=hI[c];hF[k]=hF[c];k=c}hI[k]=li;hF[k]=lf}return top}
+function astar(sx,sz,tx,tz){
+  gen++;hI.length=0;hF.length=0;
+  const s=freeCell(gx(sx),gz(sz)),t=freeCell(gx(tx),gz(tz));if(s<0||t<0)return null;if(s===t)return[];
+  const tix=t%GW,tiz=(t/GW)|0,h=i=>{const dx=Math.abs(i%GW-tix),dz=Math.abs(((i/GW)|0)-tiz);return dx+dz-.5858*Math.min(dx,dz)};
+  gS[s]=0;stamp[s]=gen;par[s]=-1;hPush(s,h(s));let best=s,bh=h(s),exp=0;
+  while(hI.length&&exp<6000){
+    const c=hPop();if(clo[c]===gen)continue;clo[c]=gen;exp++;
+    if(c===t){best=c;break}
+    const hc=h(c);if(hc<bh){bh=hc;best=c}
+    const cx=c%GW,cz=(c/GW)|0;
+    for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){
+      if(!dx&&!dz)continue;const nx=cx+dx,nz=cz+dz;if(nx<0||nz<0||nx>=GW||nz>=GD)continue;
+      const ni=nz*GW+nx;if(NB[ni]||clo[ni]===gen)continue;
+      if(dx&&dz&&(NB[cz*GW+nx]||NB[nz*GW+cx]))continue;
+      const g=gS[c]+(dx&&dz?1.4142:1);
+      if(stamp[ni]!==gen||g<gS[ni]){stamp[ni]=gen;gS[ni]=g;par[ni]=c;hPush(ni,g+h(ni))}
+    }
+  }
+  const pts=[];for(let c=best;c!==s&&c>=0;c=par[c])pts.push([ccx(c%GW),ccz((c/GW)|0)]);
+  return pts.reverse();
+}
+function smoothPath(x,z,pts){
+  const out=[];let cx=x,cz=z,i=0;
+  while(i<pts.length){let j=Math.min(pts.length-1,i+40);while(j>i&&!los(cx,cz,pts[j][0],pts[j][1]))j--;out.push(pts[j]);cx=pts[j][0];cz=pts[j][1];i=j+1}
+  return out;
+}
+let planBudget=0;
+function navTo(n,tx,tz,dt){
+  if(Math.hypot(tx-n.x,tz-n.z)<2.5||los(n.x,n.z,tx,tz)){n.path=null;return[tx,tz]}
+  n.pathT=(n.pathT||0)+dt;
+  const moved=n.path&&Math.hypot(tx-n.ngx,tz-n.ngz)>4;
+  if((!n.path||moved||n.pathT>2.5||n.replan)&&planBudget>0){
+    planBudget--;n.replan=false;n.pathT=0;n.ngx=tx;n.ngz=tz;
+    const p=astar(n.x,n.z,tx,tz);n.path=p&&p.length?smoothPath(n.x,n.z,p):null;n.pi=0;
+  }
+  if(n.path){
+    while(n.pi<n.path.length&&Math.hypot(n.path[n.pi][0]-n.x,n.path[n.pi][1]-n.z)<1.2)n.pi++;
+    while(n.pi+1<n.path.length&&los(n.x,n.z,n.path[n.pi+1][0],n.path[n.pi+1][1]))n.pi++;
+    if(n.pi<n.path.length)return n.path[n.pi];
+    n.path=null;
+  }
+  return[tx,tz];
+}
+
 // ---------- characters ----------
 const G={leg:box(.24,.82,.26),torso:box(.66,.8,.38),arm:box(.2,.66,.22),head:new T.SphereGeometry(.21,8,6),helm:new T.ConeGeometry(.24,.3,8),blade:box(.08,1,.05),shield:new T.CylinderGeometry(.46,.46,.07,12),boss:new T.SphereGeometry(.11,6,4),haft:box(.06,1.1,.06),axe:box(.05,.34,.3)};
 function warrior(fac,axe){
@@ -248,7 +308,9 @@ function makePlayer(){
   player={m:warrior(st.you,st.you==='V'),x:st.px,z:st.pz,y:getH(st.px,st.pz),vy:0,a:0,hp:100,atk:0,hit:false,phase:0,hurtT:9,sail:false};
   player.boat=longship(F[st.you].col);player.boat.visible=false;scene.add(player.boat);
 }
+function snap(x,z){if(!blocked(x,z))return[x,z];const c=freeCell(gx(x),gz(z));return c<0?[x,z]:[ccx(c%GW),ccz((c/GW)|0)]}
 function spawnNpc(fac,kind,home,x,z){
+  [x,z]=snap(x,z);
   const n={m:warrior(fac,fac==='V'),fac,kind,home,x,z,y:getH(x,z),a:Math.random()*6,hp:kind==='def'&&S[home].type==='C'?80:60,cd:Math.random(),atk:0,hit:false,phase:0,dead:false,deadT:0,wx:x,wz:z,wt:0};
   n.max=n.hp;n.m.g.position.set(x,n.y,z);npcs.push(n);return n;
 }
@@ -354,7 +416,7 @@ function expandRival(){
 function despawn(i){npcs.forEach(n=>{if(n.kind==='def'&&n.home===i&&!n.dead)removeNpc(n)});npcs=npcs.filter(n=>!n.gone);S[i].spawned=false}
 
 function update(dt){
-  st.time+=dt;ptime+=dt;
+  st.time+=dt;ptime+=dt;planBudget=4;
   // player movement
   let ix=(keys.d||keys.ArrowRight?1:0)-(keys.a||keys.ArrowLeft?1:0)+touchMove.x,iy=(keys.w||keys.ArrowUp?1:0)-(keys.s||keys.ArrowDown?1:0)+touchMove.y;
   if(keys.q)yaw+=dt*1.8;if(keys.e)yaw-=dt*1.8;
@@ -397,21 +459,28 @@ function update(dt){
     if(n.kind==='ally'){
       let bd=16;for(const e of npcs){if(!hostile(e))continue;const d=Math.hypot(e.x-player.x,e.z-player.z);if(d<bd){const d2=Math.hypot(e.x-n.x,e.z-n.z);if(!tgt||d2<Math.hypot(tgt.x-n.x,tgt.z-n.z)){tgt=e}}}
       if(tgt){tx=tgt.x;tz=tgt.z;spd=7}
-      else{const a=player.a+PI+(slot-(allies.length-1)/2)*.5,r=3+(slot%3);tx=player.x+Math.sin(a)*r;tz=player.z+Math.cos(a)*r;const dd=Math.hypot(tx-n.x,tz-n.z);spd=dd>1?Math.min(13,dd*1.6):0}
+      else{const a=player.a+PI+(slot-(allies.length-1)/2)*.5,r=3+(slot%3);tx=player.x+Math.sin(a)*r;tz=player.z+Math.cos(a)*r;if(!los(player.x,player.z,tx,tz)){tx=player.x;tz=player.z}const dd=Math.hypot(tx-n.x,tz-n.z);spd=dd>1?Math.min(13,dd*1.6):0}
       slot++;
-      if(Math.hypot(player.x-n.x,player.z-n.z)>55&&!player.sail){const a=Math.random()*6;n.x=player.x+Math.cos(a)*3;n.z=player.z+Math.sin(a)*3}
+      if(Math.hypot(player.x-n.x,player.z-n.z)>55&&!player.sail){const a=Math.random()*6;[n.x,n.z]=snap(player.x+Math.cos(a)*3,player.z+Math.sin(a)*3);n.path=null}
     }else{
-      const home=S[n.home];let bd=n.kind==='raid'?30:22;
+      const home=S[n.home];let bd=n.eng?60:n.kind==='raid'?30:22;
       const cands=player.sail?allies:[player,...allies];
       for(const c of cands){const d=Math.hypot(c.x-n.x,c.z-n.z);if(d<bd){bd=d;tgt=c}}
       if(Math.hypot(n.x-home.x,n.z-home.z)>48&&n.kind==='def')tgt=null;
+      n.eng=!!tgt;
       if(tgt){tx=tgt.x;tz=tgt.z;spd=6.2}
-      else{n.wt-=dt;if(n.wt<=0){n.wt=2+Math.random()*4;const a=Math.random()*6,r=Math.random()*home.R*.6;n.wx=home.x+Math.cos(a)*r;n.wz=home.z+Math.sin(a)*r}tx=n.wx;tz=n.wz;spd=Math.hypot(tx-n.x,tz-n.z)>1?2.2:0}
+      else{n.wt-=dt;if(n.wt<=0){n.wt=2+Math.random()*4;const a=Math.random()*6,r=Math.random()*home.R*.6;n.wx=home.x+Math.cos(a)*r;n.wz=home.z+Math.sin(a)*r;if(blocked(n.wx,n.wz))n.wt=0}tx=n.wx;tz=n.wz;spd=Math.hypot(tx-n.x,tz-n.z)>1?2.2:0}
     }
     const dx=tx-n.x,dz=tz-n.z,d=Math.hypot(dx,dz);
     if(tgt&&d<1.8){spd=0;n.a+=angTo(n.a,Math.atan2(dx,dz))*.3}
-    if(spd>0&&d>.01){const nx=n.x+dx/d*spd*dt,nz=n.z+dz/d*spd*dt;if(getH(nx,nz)>-.4){n.x=nx;n.z=nz}n.a+=angTo(n.a,Math.atan2(dx,dz))*Math.min(1,dt*10)}
-    collide(n);n.y=Math.max(getH(n.x,n.z),-.4);
+    if(spd>0&&d>.01){
+      const[wx,wz]=navTo(n,tx,tz,dt),ex=wx-n.x,ez=wz-n.z,ed=Math.hypot(ex,ez)||1,step=Math.min(spd*dt,ed),ox=n.x,oz=n.z;
+      const nx=n.x+ex/ed*step,nz=n.z+ez/ed*step;if(getH(nx,nz)>-.4){n.x=nx;n.z=nz}
+      n.a+=angTo(n.a,Math.atan2(ex,ez))*Math.min(1,dt*10);
+      collide(n);
+      if(spd>1&&Math.hypot(n.x-ox,n.z-oz)<step*.3){n.stk=(n.stk||0)+dt;if(n.stk>.6){n.stk=0;n.replan=true;n.path=null}}else n.stk=Math.max(0,(n.stk||0)-dt);
+    }else collide(n);
+    n.y=Math.max(getH(n.x,n.z),-.4);
     n.cd-=dt;
     if(tgt&&d<2&&n.cd<=0&&n.atk<=0){n.atk=.38;n.hit=false;n.cd=1.1+Math.random()*.5}
     if(n.atk>0){n.atk-=dt;if(!n.hit&&n.atk<.2){n.hit=true;if(tgt&&Math.hypot(tgt.x-n.x,tgt.z-n.z)<2.5){if(tgt===player)hurtPlayer(n.kind==='ally'?0:9);else{tgt.hp-=n.kind==='ally'?22:9;if(tgt.hp<=0)kill(tgt)}}}}
