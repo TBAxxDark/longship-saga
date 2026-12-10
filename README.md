@@ -68,3 +68,17 @@ Every settlement you hold has a market stall. Stand at it and press E. Villages 
 | Warband | Hire warriors, or hold a feast that heals your followers and makes them hit harder for 90 seconds |
 
 Weapons and armour show on your warrior. Food and drink go in your pack, which holds up to 9 of each. Use them with keys 1–5.
+
+## Merchants
+
+Merchant caravans travel the roads between settlements: a merchant, a laden pack mule, and sometimes a guard or two. Walk near one to see who they are, what they carry and where they're going.
+
+- **Escort:** stay close for at least half the journey and the merchant pays you on arrival. Outlaws sometimes ambush caravans on the road, and beating them earns a 20-silver bonus. A successful escort also lowers your infamy.
+- **Trade tolls:** any merchant that reaches a settlement you hold pays an 8-silver toll.
+- **Rob:**
+  - Strike a merchant or their guards when no enemy is in reach. The guards fight and the merchant runs.
+  - Cut the merchant down before they get 70 units away and you take their silver, plus some goods: wine becomes mead, salt becomes herring, honey becomes ale, and grain becomes bread.
+- **Infamy:**
+  - Each robbery adds 1 infamy, up to 5, and every market charges 10% more per point.
+  - Infamy fades by 1 every three tributes.
+- You can't rob your own people's merchants.
