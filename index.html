@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Longship Saga</title>
-<meta name="claude:search" content="An open-world third-person action game set on a low-poly island shaped like early medieval Britain. Play as an Angle, a Saxon or a Viking warrior, walk or sail anywhere, fight the garrisons of villages, towns and kingdom halls, and hold the ground to capture them while rival peoples raid your lands. Earn silver from tribute, loot and plunder, then spend it at settlement markets on weapons, shields, armour, food, ale and mead, hired warriors and feasts. Merchant caravans with pack mules travel the roads: escort them for pay and fight off outlaw ambushes, or rob them for their cargo at the cost of infamy. Patrols of every people walk the roads between settlements, and rival war bands march or sail to raid and conquer. A 3D conquest adventure with a growing warband, a minimap and banners that change colour as you take over the island.">
+<meta name="claude:search" content="An open-world third-person action game set on a low-poly island shaped like early medieval Britain. Play as an Angle, a Saxon or a Viking warrior, walk or sail anywhere, fight the garrisons of villages, towns and kingdom halls, and hold the ground to capture them while rival peoples raid your lands. Earn silver from tribute, loot and plunder, then spend it at settlement markets on weapons, shields, armour, food, ale and mead, hired warriors and feasts. Merchant caravans with pack mules travel the roads: escort them for pay and fight off outlaw ambushes, or rob them for their cargo at the cost of infamy. Farmers and fishers work the fields and shores: talk to them for news, scouting on weakly held settlements and cheap bread, ale and herring. Patrols of every people walk the roads between settlements, and rival war bands march or sail to raid and conquer. A 3D conquest adventure with a growing warband, a minimap and banners that change colour as you take over the island.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -89,6 +89,7 @@ body.touch #help{display:none}
 .good button{min-height:40px;padding:0 12px;font-size:15px;white-space:nowrap;margin-left:auto}
 .good button:disabled{opacity:.5;cursor:default}
 .dlg.shop{max-width:860px}
+.say{font-size:18px;line-height:1.45;color:#f3e6c4;margin:6px 0 12px}
 .shophead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px}
 @media(max-width:640px){.picks{grid-template-columns:minmax(0,1fr)}.dlg h2{font-size:34px}#mm{width:120px;height:157px}#tbtn{bottom:190px}#qb{left:12px;transform:none;bottom:170px;flex-wrap:wrap;max-width:calc(100vw - 120px)}#qb button{min-width:52px;min-height:48px}#prompt{bottom:auto;top:130px}#tr .row{display:none}#tr{padding:6px 10px}#tl{width:min(200px,calc(100vw - 150px))}#tl .who{font-size:20px}#toast{font-size:21px;top:200px}}
 </style>
@@ -103,10 +104,10 @@ body.touch #help{display:none}
 <div class="hud panel" id="prompt"></div>
 <div class="hud" id="qb"></div>
 <div class="hud panel" id="cap"><div id="capt">Taking</div><div class="hp"><i id="capb" style="width:0"></i></div></div>
-<div class="hud panel" id="help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move, drag to look, click or <kbd>F</kbd> to strike, <kbd>Shift</kbd> run, <kbd>Space</kbd> jump, <kbd>M</kbd> map, <kbd>E</kbd> trade at your markets, <kbd>1</kbd>–<kbd>5</kbd> eat or drink, <kbd>Esc</kbd> menu. Walk into the sea to sail.</div>
+<div class="hud panel" id="help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move, drag to look, click or <kbd>F</kbd> to strike, <kbd>Shift</kbd> run, <kbd>Space</kbd> jump, <kbd>M</kbd> map, <kbd>E</kbd> trade at your markets, <kbd>T</kbd> talk to villagers, <kbd>1</kbd>–<kbd>5</kbd> eat or drink, <kbd>Esc</kbd> menu. Walk into the sea to sail.</div>
 <canvas class="hud" id="mm" width="336" height="440" aria-label="Minimap"></canvas>
 <div id="pad"><div id="knob"></div></div>
-<div id="tbtn"><button type="button" id="tAtk">Strike</button><button type="button" id="tRun">Run</button><button type="button" id="tTrade" class="hide">Trade</button><button type="button" id="tMenu">Menu</button></div>
+<div id="tbtn"><button type="button" id="tAtk">Strike</button><button type="button" id="tRun">Run</button><button type="button" id="tTrade" class="hide">Trade</button><button type="button" id="tTalk" class="hide">Talk</button><button type="button" id="tMenu">Menu</button></div>
 <div class="ov" id="ov"><div class="dlg" id="dlg"><h2>Longship Saga</h2><p id="loadmsg">Raising the island from the sea…</p></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -241,10 +242,39 @@ const nearRoad=(x,z,r)=>roadSegs.some(([A,B])=>segD(x,z,A[0],A[1],B[0],B[1])<r);
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.computeVertexNormals();
   const m=new T.Mesh(g,new T.MeshLambertMaterial({color:'#ad9165',side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));m.receiveShadow=true;scene.add(m);
 }
+// fields worked by farmers
+const FIELDS=[];
+const inField=(x,z,m)=>FIELDS.some(f=>{const dx=x-f.x,dz=z-f.z;return Math.abs(dx*f.ux+dz*f.uz)<f.L/2+m&&Math.abs(dx*f.vx+dz*f.vz)<f.W/2+m});
+{
+  const soil=[],crops=[];seed=777;
+  for(const s of S){
+    const want=s.type==='C'?3:2;let made=0;
+    for(let t=0;t<20&&made<want;t++){
+      const a=rnd()*PI*2;if(Math.abs(((a-PI/2+PI*3)%(PI*2))-PI)<.45)continue;
+      const r=s.R+12+rnd()*10,cx=s.x+Math.cos(a)*r,cz=s.z+Math.sin(a)*r,L=12+rnd()*5,W=8+rnd()*3,rot=a+PI/2+(rnd()-.5)*.4,ux=Math.cos(rot),uz=Math.sin(rot),vx=-uz,vz=ux;
+      let ok=true,lo=1e9,hi=-1e9;
+      for(const[i,j]of[[-1,-1],[1,-1],[-1,1],[1,1],[0,0]]){const x=cx+ux*L/2*i+vx*W/2*j,z=cz+uz*L/2*i+vz*W/2*j,h=getH(x,z);lo=Math.min(lo,h);hi=Math.max(hi,h);if(nearRoad(x,z,3))ok=false}
+      if(!ok||lo<1.5||hi-lo>4)continue;
+      if(S.some(o=>o!==s&&Math.hypot(o.x-cx,o.z-cz)<o.R+L)||FIELDS.some(f=>Math.hypot(f.x-cx,f.z-cz)<(f.L+L)/2+3))continue;
+      const crop=['#d9b44a','#c9a640','#7da03c','#93b04a'][rnd()*4|0],f={x:cx,z:cz,ux,uz,vx,vz,L,W,crop,s:s.i};FIELDS.push(f);(s.fields=s.fields||[]).push(f);made++;
+      for(let rv=-W/2+.6;rv<=W/2-.6;rv+=1.3){
+        const x0=cx+vx*rv-ux*L/2,z0=cz+vz*rv-uz*L/2,n=Math.ceil(L/2),w=.55;
+        for(let k=0;k<n;k++){const xa=x0+ux*L*k/n,za=z0+uz*L*k/n,xb=x0+ux*L*(k+1)/n,zb=z0+uz*L*(k+1)/n,ha=getH(xa,za)+.14,hb=getH(xb,zb)+.14;
+          soil.push(xa+vx*w,ha,za+vz*w,xa-vx*w,ha,za-vz*w,xb+vx*w,hb,zb+vz*w,xa-vx*w,ha,za-vz*w,xb-vx*w,hb,zb-vz*w,xb+vx*w,hb,zb+vz*w)}
+        for(let u=-L/2+.5;u<L/2;u+=.9){const x=cx+ux*u+vx*rv,z=cz+uz*u+vz*rv;crops.push([x,getH(x,z),z,crop])}
+      }
+    }
+  }
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(soil,3));g.computeVertexNormals();
+  const sm=new T.Mesh(g,new T.MeshLambertMaterial({color:'#5e4630',side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));sm.receiveShadow=true;scene.add(sm);
+  const im=new T.InstancedMesh(box(.34,.75,.34),new T.MeshLambertMaterial({color:'#ffffff'}),crops.length),o=new T.Object3D(),c=new T.Color();
+  crops.forEach(([x,y,z,col],i)=>{o.position.set(x,y+.35,z);o.rotation.set(0,i,0);o.scale.set(1,.7+hash(i,8)*.6,1);o.updateMatrix();im.setMatrixAt(i,o.matrix);c.set(col).multiplyScalar(.85+hash(i,6)*.3);im.setColorAt(i,c)});
+  im.receiveShadow=true;scene.add(im);
+}
 // trees and rocks
 {
   const pts=[];seed=4242;
-  for(let k=0;k<14000&&pts.length<1500;k++){const x=(rnd()-.5)*TX,z=(rnd()-.5)*TZ,h=getH(x,z);if(h<2.2||h>19)continue;if(fbm(x*.02+50,z*.02)<.5)continue;if(S.some(s=>Math.hypot(x-s.x,z-s.z)<s.R+9))continue;if(nearRoad(x,z,4))continue;pts.push([x,h,z,.7+rnd()*.8])}
+  for(let k=0;k<14000&&pts.length<1500;k++){const x=(rnd()-.5)*TX,z=(rnd()-.5)*TZ,h=getH(x,z);if(h<2.2||h>19)continue;if(fbm(x*.02+50,z*.02)<.5)continue;if(S.some(s=>Math.hypot(x-s.x,z-s.z)<s.R+9))continue;if(nearRoad(x,z,4)||inField(x,z,3))continue;pts.push([x,h,z,.7+rnd()*.8])}
   const tr=new T.InstancedMesh(new T.CylinderGeometry(.22,.32,2,5),mat('#6b4c31'),pts.length),cr=new T.InstancedMesh(new T.ConeGeometry(2,5.2,7),new T.MeshLambertMaterial({color:'#ffffff'}),pts.length),o=new T.Object3D(),c=new T.Color();
   pts.forEach(([x,y,z,s],i)=>{o.position.set(x,y+1*s,z);o.scale.setScalar(s);o.rotation.set(0,i,0);o.updateMatrix();tr.setMatrixAt(i,o.matrix);o.position.y=y+(2+2.4)*s;o.updateMatrix();cr.setMatrixAt(i,o.matrix);c.set(hash(i,9)<.5?'#3f6b35':'#4d7a3a').multiplyScalar(.85+hash(i,2)*.3);cr.setColorAt(i,c)});
   tr.castShadow=cr.castShadow=true;scene.add(tr,cr);
@@ -326,20 +356,21 @@ function navTo(n,tx,tz,dt){
 // ---------- characters ----------
 const G={leg:box(.24,.82,.26),torso:box(.66,.8,.38),arm:box(.2,.66,.22),head:new T.SphereGeometry(.21,8,6),helm:new T.ConeGeometry(.24,.3,8),blade:box(.08,1,.05),shield:new T.CylinderGeometry(.46,.46,.07,12),boss:new T.SphereGeometry(.11,6,4),haft:box(.06,1.1,.06),axe:box(.05,.34,.3)};
 function warrior(fac,axe,gear){
-  const mer=gear&&gear.merchant,col=mer?gear.cloth:F[fac].col,g=new T.Group(),gw=gear?gear.w:(axe?'hand':'seax'),gs=gear?gear.s:0,ga=gear?gear.a:0,gh=gear?gear.h:-1;
+  const mer=gear&&gear.merchant,civ=gear&&gear.civ,col=mer||civ?gear.cloth:F[fac].col,g=new T.Group(),gw=gear?gear.w:(axe?'hand':'seax'),gs=gear?gear.s:0,ga=gear?gear.a:0,gh=gear?gear.h:-1;
   const lL=new T.Group(),lR=new T.Group(),aL=new T.Group(),aR=new T.Group();
   lL.position.set(-.15,.85,0);lR.position.set(.15,.85,0);aL.position.set(-.43,1.58,0);aR.position.set(.43,1.58,0);
   mesh(G.leg,mat('#5b4a3a'),0,-.41,0,lL);mesh(G.leg,mat('#5b4a3a'),0,-.41,0,lR);
   mesh(G.torso,mat(col),0,1.25,0,g);mesh(box(.68,.1,.4),mat('#3a2a1c'),0,.92,0,g);
   mesh(G.head,mat('#e0b48e'),0,1.84,0,g);
-  if(mer){mesh(new T.CylinderGeometry(.36,.36,.04,12),mat('#4a3424'),0,2.0,0,g);mesh(new T.CylinderGeometry(.16,.2,.24,10),mat('#4a3424'),0,2.13,0,g);mesh(box(.5,.62,.3),mat('#8a6a44'),0,1.32,-.32,g);mesh(box(.7,.55,.42),mat(col),0,.62,0,g);mesh(box(.7,.08,.42),mat(F[fac].col),0,.95,0,g)}
+  if(civ){if(gear.tool==='hoe')mesh(new T.ConeGeometry(.44,.26,10),mat('#d8c27a'),0,2.04,0,g);else mesh(new T.SphereGeometry(.24,8,4,0,PI*2,0,PI/2),mat('#5d4a36'),0,1.86,0,g);mesh(box(.7,.5,.42),mat(gear.cloth),0,.66,0,g)}
+  else if(mer){mesh(new T.CylinderGeometry(.36,.36,.04,12),mat('#4a3424'),0,2.0,0,g);mesh(new T.CylinderGeometry(.16,.2,.24,10),mat('#4a3424'),0,2.13,0,g);mesh(box(.5,.62,.3),mat('#8a6a44'),0,1.32,-.32,g);mesh(box(.7,.55,.42),mat(col),0,.62,0,g);mesh(box(.7,.08,.42),mat(F[fac].col),0,.95,0,g)}
   else if(gh===0)mesh(new T.SphereGeometry(.23,8,4,0,PI*2,0,PI/2),mat('#7a5534'),0,1.86,0,g);
   else if(gh===1){mesh(new T.ConeGeometry(.27,.38,8),mat('#aab2b6'),0,2.05,0,g);mesh(box(.05,.22,.05),mat('#aab2b6'),0,1.86,.21,g)}
   else mesh(G.helm,mat('#8a9196'),0,2.02,0,g);
   if(ga===1)mesh(box(.72,.66,.44),mat('#7a5534'),0,1.3,0,g);
   if(ga===2){mesh(box(.72,.86,.44),mat('#8c949a'),0,1.2,0,g);mesh(box(.24,.3,.24),mat('#8c949a'),.43,1.5,0,g);mesh(box(.24,.3,.24),mat('#8c949a'),-.43,1.5,0,g)}
   mesh(G.arm,mat(col),0,-.3,0,aL);mesh(G.arm,mat(col),0,-.3,0,aR);
-  if(!mer){
+  if(!mer&&!civ){
   const sh=mesh(G.shield,mat(col),-.08,-.42,.2,aL);sh.rotation.x=PI/2;
   const bs=mesh(G.boss,mat('#9aa0a4'),-.08,-.42,.25,aL);if(gs>=2)bs.scale.setScalar(1.5);
   if(gs>=1){const rim=mesh(new T.CylinderGeometry(.5,.5,.05,14),mat(gs>=3?'#d8c9a0':'#4a3424'),-.08,-.42,.17,aL);rim.rotation.x=PI/2}
@@ -352,6 +383,7 @@ function warrior(fac,axe,gear){
   else if(gw==='sword'){const b=mesh(box(.09,1.3,.04),mat('#dfe5e8'),0,-.62,.72,aR);b.rotation.x=PI/2;mesh(box(.36,.06,.08),mat('#b08a3e'),0,-.62,.1,aR)}
   else{const b=mesh(G.blade,mat('#cfd6da'),0,-.62,.42,aR);b.rotation.x=PI/2;b.scale.y=.8}
   }
+  if(civ){const hf=mesh(box(.05,1.6,.05),mat('#6b4c31'),0,-.62,.6,aR);hf.rotation.x=PI/2;if(gear.tool==='hoe')mesh(box(.28,.05,.24),mat('#8f969a'),0,-.74,1.36,aR);else{const ln=mesh(box(.015,1.2,.015),mat('#e8e8e8'),0,-1.2,1.4,aR)}}
   g.add(lL,lR,aL,aR);scene.add(g);
   return{g,lL,lR,aL,aR};
 }
@@ -366,6 +398,24 @@ function mule(){
   for(const sd of[-1,1])mesh(box(.3,.5,.8),mat('#b89a6a'),sd*.45,1.05,0,g);
   mesh(box(.5,.3,.6),mat('#9a7d52'),0,1.5,-.1,g);
   scene.add(g);return g;
+}
+const CNAMES={E:['Eadgyth','Wulfgar','Aelfwyn','Cuthbert','Godgifu','Beorn','Leofrun','Oswy','Hereward','Aldith'],V:['Sigrid','Ragna','Thorkel','Ulf','Astrid','Halla','Orm','Gunnhild'],B:['Bryn','Gwen','Cadoc','Elen','Rhodri','Nest','Idris','Tegan']};
+const CCLOTH=['#8a7a5a','#6e7f5a','#9a6a4a','#7a6a8a','#5f7a7a','#a08a5a','#7b5a44'];
+function shoreNear(s){for(let r=s.R+6;r<90;r+=3)for(let k=0;k<20;k++){const a=k/20*PI*2,x=s.x+Math.cos(a)*r,z=s.z+Math.sin(a)*r;if(getH(x,z)<-.6){const bx=x-Math.cos(a)*3,bz=z-Math.sin(a)*3;if(getH(bx,bz)>0)return{x:bx,z:bz,a:Math.atan2(Math.cos(a),Math.sin(a))}}}return null}
+function civsFor(s){
+  if(s.civs)return s.civs;seed=s.i*131+7;
+  if(s.fish===undefined)s.fish=shoreNear(s);
+  const pool=CNAMES[s.kingdom==='Orkney'?'V':s.kingdom==='Britons'?'B':'E'],n=(s.type==='V'?2:s.type==='T'?3:4)+(rnd()*2|0);
+  s.civs=[];for(let k=0;k<n;k++)s.civs.push({role:k===0&&s.fish?'fisher':'farmer',name:pool[(rnd()*pool.length)|0],cloth:CCLOTH[rnd()*CCLOTH.length|0],stock:2+rnd()*3,ale:rnd()<.5,last:st.time});
+  return s.civs;
+}
+function civGoal(n){
+  const s=S[n.home],D=n.civ;n.cyc=(n.cyc||0)+1;
+  if(n.cyc%4===0){n.goal=snap(s.x+(Math.random()-.5)*6,s.z+(Math.random()-.5)*6);n.goalA=null;n.tm=4;return}
+  if(D.role==='fisher'&&s.fish){n.goal=snap(s.fish.x+(Math.random()-.5)*3,s.fish.z+(Math.random()-.5)*3);n.goalA=s.fish.a;n.tm=14+Math.random()*10;return}
+  const fs=s.fields||[];
+  if(fs.length){const f=fs[(n.slot+n.cyc)%fs.length],u=(Math.random()-.5)*(f.L-2),v=(Math.random()-.5)*(f.W-2);n.goal=[f.x+f.ux*u+f.vx*v,f.z+f.uz*u+f.vz*v];n.goalA=Math.atan2(f.ux,f.uz);n.tm=8+Math.random()*7}
+  else{const a=Math.random()*6,r=s.R*.4+Math.random()*s.R*.4;n.goal=snap(s.x+Math.cos(a)*r,s.z+Math.sin(a)*r);n.goalA=null;n.tm=8+Math.random()*6}
 }
 const MNAMES=['Osric','Eadwig','Leofwine','Thurstan','Wulfstan','Aelfric','Godwine','Sigeric','Hild','Aethelflaed','Eadgifu','Brihtnoth'];
 const GOODS=[['cloth',null],['salt','fish'],['wine','mead'],['amber',null],['honey','ale'],['grain','bread'],['furs',null],['iron',null]];
@@ -385,7 +435,7 @@ const hirePrice=()=>P(30+5*npcs.filter(n=>n.kind==='ally'&&!n.dead).length),feas
 const pMax=()=>100+ARM[st.gear.a].hp+HLM[st.gear.h].hp;
 
 // ---------- state ----------
-let nearMarket=-1,feastT=0,shopTab='arms',shopAt=-1;
+let nearCiv=null,talkTo=null,nearMarket=-1,feastT=0,shopTab='arms',shopAt=-1;
 let st=null,mode='load',npcs=[],player=null,ptime=0,keys={},yaw=.6,pitch=.38,camD=8,toastT=0,saveT=0,mmT=0,touchMove={x:0,y:0},runToggle=false,demoA=0;
 const you=()=>st.you;
 function fresh(f){
@@ -440,9 +490,10 @@ function save(){if(!st)return;st.px=player.x;st.pz=player.z;try{localStorage.set
 addEventListener('keydown',e=>{
   if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
   const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=true;
-  if(mode!=='play'){if(k==='Escape'&&(mode==='menu'||mode==='shop'))resume();return}
+  if(mode!=='play'){if(k==='Escape'&&(mode==='menu'||mode==='shop'||mode==='talk'))resume();return}
   if(k==='f'||k==='j')attack();
   if(k==='e'&&nearMarket>=0)openShop(nearMarket);
+  if(k==='t'&&nearCiv)openTalk(nearCiv);
   if(k>='1'&&k<='5')use(PV[+k-1].k);
   if(k==='m')$('mm').classList.toggle('big');
   if(k==='Escape')menu();
@@ -464,6 +515,7 @@ pad.addEventListener('pointerup',padEnd);pad.addEventListener('pointercancel',pa
 $('tAtk').addEventListener('pointerdown',e=>{e.preventDefault();attack()});
 $('tRun').addEventListener('click',()=>{runToggle=!runToggle;$('tRun').classList.toggle('on',runToggle)});
 $('tMenu').addEventListener('click',()=>menu());
+$('tTalk').addEventListener('click',()=>{if(nearCiv)openTalk(nearCiv)});
 $('tTrade').addEventListener('click',()=>{if(nearMarket>=0)openShop(nearMarket)});
 $('mm').addEventListener('click',()=>$('mm').classList.toggle('big'));
 
@@ -652,7 +704,7 @@ function update(dt){
   player.boat.visible=player.sail;if(player.sail){player.boat.position.set(player.x,-.15+Math.sin(ptime*2)*.08,player.z);player.boat.rotation.y=player.a;player.boat.rotation.z=Math.sin(ptime*1.3)*.04}
   player.m.g.visible=true;
   if(player.atk>0){player.atk-=dt;if(!player.hit&&player.atk<.2){player.hit=true;
-    const inArc=n=>{if(n.dead||n.fac===st.you)return false;const dx=n.x-player.x,dz=n.z-player.z,d=Math.hypot(dx,dz);return d<=WP[st.gear.w].r&&((dx*Math.sin(player.a)+dz*Math.cos(player.a))/(d||1)>=.15||d<=1)};
+    const inArc=n=>{if(n.dead||n.fac===st.you||n.kind==='civ')return false;const dx=n.x-player.x,dz=n.z-player.z,d=Math.hypot(dx,dz);return d<=WP[st.gear.w].r&&((dx*Math.sin(player.a)+dz*Math.cos(player.a))/(d||1)>=.15||d<=1)};
     let hits=npcs.filter(n=>inArc(n)&&!n.peace);if(!hits.length){hits=npcs.filter(n=>inArc(n)&&n.peace);if(hits.length&&hits[0].band)rob(hits[0].band)}
     for(const n of hits){const dx=n.x-player.x,dz=n.z-player.z,d=Math.hypot(dx,dz);
       n.hp-=34*WP[st.gear.w].d*(st.you==='V'?1.25:1)*(player.buff&&player.buff.t>0?1+player.buff.m:1);n.x+=dx/(d||1)*.8;n.z+=dz/(d||1)*.8;n.flash=.15;if(n.hp<=0)kill(n)}}}
@@ -673,7 +725,9 @@ function update(dt){
     coin('Tribute +'+inc+', wages −'+paid);hud();save()}
   // nearest market you own
   nearMarket=-1;if(!player.sail)S.forEach((s,i)=>{if(st.owners[i]===st.you&&Math.hypot(s.mx-player.x,s.mz+1.2-player.z)<4.5)nearMarket=i});
-  $('prompt').style.display=nearMarket>=0?'block':'none';$('tTrade').classList.toggle('hide',nearMarket<0);
+  nearCiv=null;if(!player.sail&&nearMarket<0){let bd=3.4;for(const n of npcs){if(n.kind!=='civ'||n.dead||n.scared>0)continue;const dd=Math.hypot(n.x-player.x,n.z-player.z);if(dd<bd){bd=dd;nearCiv=n}}}
+  $('prompt').style.display=nearMarket>=0||nearCiv?'block':'none';$('tTrade').classList.toggle('hide',nearMarket<0);$('tTalk').classList.toggle('hide',!nearCiv);
+  if(nearCiv)$('prompt').textContent=(document.body.classList.contains('touch')?'Tap Talk to speak with ':'Press T to talk to ')+nearCiv.civ.name+', '+(nearCiv.civ.role==='fisher'?'a fisher':'a farmer');
   if(nearMarket>=0)$('prompt').textContent=document.body.classList.contains('touch')?'Tap Trade to visit the '+S[nearMarket].name+' market':'Press E to trade at the '+S[nearMarket].name+' market';
   animate(player,dt,moving&&!player.sail,run?1.6*5:5);
   if(player.sail){player.m.lL.rotation.x=player.m.lR.rotation.x=0}
@@ -683,6 +737,10 @@ function update(dt){
     const d=Math.hypot(s.x-player.x,s.z-player.z),own=st.owners[i]===st.you;
     if(!own&&!s.spawned&&d<70){s.spawned=true;seed=i*31+Math.floor(st.time);for(let k=0;k<st.gar[i];k++){const a=rnd()*PI*2,r=rnd()*s.R*.6;spawnNpc(st.owners[i],'def',i,s.x+Math.cos(a)*r,s.z+Math.sin(a)*r)}}
     if(s.spawned&&d>120){st.gar[i]=npcs.filter(n=>n.kind==='def'&&n.home===i&&!n.dead).length;despawn(i)}
+    if(!s.civOn&&d<95){s.civOn=true;civsFor(s).forEach((D,k)=>{D.stock=Math.min(6,D.stock+(st.time-D.last)/25);D.last=st.time;
+      const a=k*1.7,n=spawnNpc(st.owners[i],'civ',i,s.x+Math.cos(a)*(s.R*.5),s.z+Math.sin(a)*(s.R*.5),{civ:true,cloth:D.cloth,tool:D.role==='fisher'?'rod':'hoe'});
+      n.peace=true;n.civ=D;n.slot=k;n.ph0=Math.random()*6;n.hp=n.max=40;civGoal(n)})}
+    if(s.civOn&&d>140){s.civOn=false;npcs.forEach(n=>{if(n.kind==='civ'&&n.home===i)removeNpc(n)});npcs=npcs.filter(n=>!n.gone)}
     if(!own&&!s.spawned){s.reg=(s.reg||0)+dt;if(s.reg>30){s.reg=0;st.gar[i]=Math.min(GAR[s.type]+1,st.gar[i]+1)}}
     if(!own&&s.spawned&&d<s.R){const left=npcs.filter(n=>n.kind==='def'&&n.home===i&&!n.dead).length;capS={s,left};if(!left){s.prog=(s.prog||0)+dt/4;if(s.prog>=1)capture(i)}}
     else if(s.prog)s.prog=Math.max(0,s.prog-dt/3);
@@ -690,12 +748,21 @@ function update(dt){
   if(capS&&st.owners[capS.s.i]!==st.you){$('cap').style.display='block';$('capt').textContent=capS.left?'Defeat the garrison of '+capS.s.name+': '+capS.left+' left':'Hold the ground to take '+capS.s.name;$('capb').style.width=(capS.left?0:capS.s.prog*100)+'%'}else $('cap').style.display='none';
   // npcs
   bandsTick(dt);
-  const allies=npcs.filter(n=>n.kind==='ally'&&!n.dead),friends=npcs.filter(n=>!n.dead&&n.fac===st.you&&n.role!=='merchant'),peaceful=npcs.filter(n=>!n.dead&&(n.peace||n.role==='merchant'&&n.fac===st.you)),foeCands=player.sail?friends:[player,...friends];
+  const allies=npcs.filter(n=>n.kind==='ally'&&!n.dead),friends=npcs.filter(n=>!n.dead&&n.fac===st.you&&n.role!=='merchant'&&n.kind!=='civ'),peaceful=npcs.filter(n=>!n.dead&&n.kind!=='civ'&&(n.peace||n.role==='merchant'&&n.fac===st.you)),fighting=npcs.filter(n=>!n.dead&&n.eng&&n.kind!=='civ'),foeCands=player.sail?friends:[player,...friends];
   let slot=0;
   for(const n of npcs){
     if(n.dead){n.deadT+=dt;n.m.g.rotation.x=Math.max(-PI/2,-n.deadT*5);n.m.g.position.y=n.y-Math.max(0,n.deadT-2.5)*.8;if(n.deadT>4)removeNpc(n);continue}
     let tx=n.x,tz=n.z,tgt=null,spd=0;
-    if(n.role==='merchant'){
+    if(n.kind==='civ'){
+      n.eng=false;n.working=false;const D=n.civ;D.stock=Math.min(6,D.stock+dt/25);D.last=st.time;
+      let thr=null,bd=14;for(const e of fighting){const dd=Math.hypot(e.x-n.x,e.z-n.z);if(dd<bd){bd=dd;thr=e}}
+      if(talkTo===n){spd=0;n.a+=angTo(n.a,Math.atan2(player.x-n.x,player.z-n.z))*.3}
+      else if(thr){const ax=n.x-thr.x,az=n.z-thr.z,al=Math.hypot(ax,az)||1;tx=n.x+ax/al*8;tz=n.z+az/al*8;spd=5;n.scared=2}
+      else{if(n.scared>0)n.scared-=dt;
+        const gd=Math.hypot(n.goal[0]-n.x,n.goal[1]-n.z);
+        if(gd>1.2){tx=n.goal[0];tz=n.goal[1];spd=2.3}
+        else{n.working=true;if(n.goalA!=null)n.a+=angTo(n.a,n.goalA)*.1;n.tm-=dt;if(n.tm<=0)civGoal(n)}}
+    }else if(n.role==='merchant'){
       let thr=null,bd=16;const threats=n.fac===st.you||n.peace?npcs.filter(e=>!e.dead&&e.fac==='O'):[...(player.sail?[]:[player]),...friends];
       for(const e of threats){const d=Math.hypot(e.x-n.x,e.z-n.z);if(d<bd){bd=d;thr=e}}
       n.eng=false;
@@ -740,6 +807,7 @@ function update(dt){
     if(n.atk>0){n.atk-=dt;if(!n.hit&&n.atk<.2){n.hit=true;if(tgt&&Math.hypot(tgt.x-n.x,tgt.z-n.z)<2.5){if(tgt===player)hurtPlayer(9);else{tgt.hp-=n.kind==='ally'?(feastT>0?31:22):n.fac===st.you?14:9;if(tgt.hp<=0)kill(tgt)}}}}
     if(n.fac===st.you&&!n.eng&&n.hp<n.max)n.hp=Math.min(n.max,n.hp+dt*2);
     animate(n,dt,spd>.5,spd*.8);
+    if(n.working){const w=Math.sin(ptime*3.4+n.ph0);if(n.civ.role==='farmer'){n.m.aR.rotation.x=-1+w*.8;n.m.aL.rotation.x=-1+w*.8}else{n.m.aR.rotation.x=-1.25+w*.05;n.m.aL.rotation.x=-.9}}
   }
   for(const n of npcs)for(const o of npcs){if(n===o||n.dead||o.dead)continue;const dx=n.x-o.x,dz=n.z-o.z,d=Math.hypot(dx,dz);if(d<.9&&d>0){n.x+=dx/d*(.9-d)*.5;n.z+=dz/d*(.9-d)*.5}}
   npcs=npcs.filter(n=>!n.gone);
@@ -856,6 +924,69 @@ $('dlg').addEventListener('click',e=>{
   hud();renderShop();save();
 });
 
+// ---------- talking to civilians ----------
+const DIRS=['north','north-east','east','south-east','south','south-west','west','north-west'];
+const dirTo=(x0,z0,x1,z1)=>DIRS[((Math.round(Math.atan2(x1-x0,-(z1-z0))/(PI/4))%8)+8)%8];
+const the=f=>/s$/.test(F[f].name)?'the '+F[f].name:F[f].name,The=f=>{const t=the(f);return t[0].toUpperCase()+t.slice(1)};
+const garOf=i=>S[i].spawned?npcs.filter(n=>n.kind==='def'&&n.home===i&&!n.dead).length:st.gar[i];
+function greet(n){
+  const o=st.owners[n.home],D=n.civ,work=D.role==='fisher'?'The herring are running well.':'The harvest is coming in.';
+  if((st.infamy||0)>=3)return 'Please, I have nothing worth stealing. Take what you want and go.';
+  if(o===st.you)return 'Good day to you, lord. '+work+' What do you need?';
+  if(n.fac===st.you)return 'Ah, one of our own people, even if '+the(o)+' rule here now. '+work;
+  return 'You are a long way from home, stranger. '+work+' Speak, if you mean no harm.';
+}
+function newsLines(n){
+  const urgent=[],more=[],here=S[n.home];
+  if(st.raid)urgent.push(S[st.raid.s].name+' is being raided as we speak! '+The(st.raid.f)+' will take it if nobody drives them off.');
+  const wb=bands.find(b=>b.vsYou&&!b.dissolve&&b.lead);
+  if(wb)urgent.push('Riders say a '+F[wb.fac].name+' war band is '+(wb.bySea?'sailing for ':'marching on ')+S[wb.target].name+'. It is about '+Math.round(Math.hypot(wb.lead.x-n.x,wb.lead.z-n.z))+' paces '+dirTo(n.x,n.z,wb.lead.x,wb.lead.z)+' of here.');
+  bands.filter(b=>b.kind==='war'&&!b.vsYou&&!b.dissolve&&b.lead).forEach(b=>more.push(F[b.fac].name+' spears are on the road to '+S[b.target].name+'. They mean to take it.'));
+  const m=bands.filter(b=>b.kind==='merchant'&&!b.dissolve&&!b.robbed&&b.lead).sort((a,b)=>Math.hypot(a.lead.x-n.x,a.lead.z-n.z)-Math.hypot(b.lead.x-n.x,b.lead.z-n.z))[0];
+  if(m)more.push(m.name+' the '+m.goods+' merchant is on the road '+dirTo(n.x,n.z,m.lead.x,m.lead.z)+' of here, bound for '+S[m.target].name+'. Merchants pay well for a strong escort.');
+  const cnt={};st.owners.forEach(o=>cnt[o]=(cnt[o]||0)+1);const top=MAIN.filter(f=>f!==st.you).sort((a,b)=>(cnt[b]||0)-(cnt[a]||0))[0];
+  if(cnt[top])more.push(The(top)+' now '+(/s$/.test(F[top].name)?'hold ':'holds ')+cnt[top]+(cnt[top]===1?' settlement':' settlements')+'. Their strength grows every season.');
+  if(st.owners[here.i]!==st.you)more.push('Our lord keeps '+garOf(here.i)+' warriors at '+here.name+'. I would think twice.');
+  const kc=S.filter((s,i)=>s.type==='C'&&st.owners[i]===st.you).sort((a,b)=>Math.hypot(a.x-n.x,a.z-n.z)-Math.hypot(b.x-n.x,b.z-n.z))[0];
+  more.push(kc?'If it is mail you want, the market at '+kc.name+' sells byrnies and Dane axes.':'Only the great market of a kingdom seat sells mail. You would have to win one.');
+  if(st.infamy)more.push('Folk say you rob merchants on the road. The traders put their prices up when they see you coming.');
+  for(let i=more.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[more[i],more[j]]=[more[j],more[i]]}
+  return urgent.concat(more).slice(0,2).join(' ');
+}
+function landLines(n){
+  const opts=S.map((s,i)=>({s,i,d:Math.hypot(s.x-n.x,s.z-n.z),g:garOf(i)})).filter(o=>st.owners[o.i]!==st.you&&o.d<260);
+  if(!opts.length)return 'Every hall for miles flies your banner, lord. There is nothing left to take near here.';
+  const weak=opts.slice().sort((a,b)=>(a.g+a.d/40)-(b.g+b.d/40))[0];
+  let t=weak.s.name+', '+weak.d.toFixed(0)+' paces '+dirTo(n.x,n.z,weak.s.x,weak.s.z)+', is held by '+the(st.owners[weak.i])+' with only '+weak.g+(weak.g===1?' warrior.':' warriors.');
+  const rich=opts.filter(o=>o.s.type==='C'&&o.i!==weak.i).sort((a,b)=>a.d-b.d)[0];
+  if(rich)t+=' The great prize hereabouts is the kingdom seat of '+rich.s.name+' to the '+dirTo(n.x,n.z,rich.s.x,rich.s.z)+', but '+rich.g+' warriors guard it.';
+  return t;
+}
+function civGoods(n){const D=n.civ;return D.role==='fisher'?[{k:'fish',p:3}]:D.ale?[{k:'bread',p:2},{k:'ale',p:3}]:[{k:'bread',p:2}]}
+const civPrice=(n,p)=>Math.max(1,Math.ceil(p*(st.owners[n.home]===st.you?.8:1)*(1+.1*(st.infamy||0))));
+function renderTalk(line){
+  const n=talkTo,D=n.civ,s=S[n.home],stock=Math.floor(D.stock);
+  const goods=civGoods(n).map(g=>{const v=PV.find(x=>x.k===g.k),pr=civPrice(n,g.p),full=(st.pack[g.k]||0)>=PACKMAX;
+    return card(v.n,v.t+' '+(D.role==='fisher'?'Caught':'Made')+' here. '+stock+' to spare.',pr,!stock?'None left':full?'Pack full':st.silver<pr?'Need '+(pr-st.silver)+' more':'Buy one','data-cbuy="'+g.k+'"',stock>0&&!full&&st.silver>=pr)}).join('');
+  $('dlg').innerHTML='<div class="shophead"><h2>'+D.name+'</h2><div class="purse"><b>'+st.silver+'</b> silver</div></div>'+
+    '<p class="small">'+(D.role==='fisher'?'A fisher':'A farmer')+' of '+s.name+', held by '+the(st.owners[n.home])+'.</p>'+
+    '<p class="say"></p>'+
+    '<div class="tabs"><button type="button" data-talk="news">What news?</button><button type="button" data-talk="land">Which lands are weak?</button></div>'+
+    '<div class="goods">'+goods+'</div><div class="btns"><button class="main" type="button" data-talk="bye">Farewell</button></div>';
+  $('dlg').querySelector('.say').textContent='“'+line+'”';
+}
+function openTalk(n){if(mode!=='play')return;talkTo=n;mode='talk';$('dlg').classList.add('shop');renderTalk(greet(n));$('ov').classList.remove('hidden')}
+$('dlg').addEventListener('click',e=>{
+  if(mode!=='talk'||!talkTo)return;const b=e.target.closest('button');if(!b)return;
+  const t=b.dataset.talk;
+  if(t==='bye'){resume();return}
+  if(t==='news'){renderTalk(newsLines(talkTo));return}
+  if(t==='land'){renderTalk(landLines(talkTo));return}
+  if(b.dataset.cbuy){const k=b.dataset.cbuy,g=civGoods(talkTo).find(x=>x.k===k),pr=civPrice(talkTo,g.p);
+    if(talkTo.civ.stock<1||st.silver<pr||(st.pack[k]||0)>=PACKMAX)return;
+    st.silver-=pr;talkTo.civ.stock-=1;st.pack[k]=(st.pack[k]||0)+1;hud();save();renderTalk(st.owners[talkTo.home]===st.you?'For you, lord, a fair price. Fresh today.':'There. Fresh today, and cheaper than any market.')}
+});
+
 // ---------- menus ----------
 function dialog(h){$('dlg').classList.remove('shop');$('dlg').innerHTML=h;$('ov').classList.remove('hidden')}
 function picker(){
@@ -869,13 +1000,14 @@ function picker(){
 }
 function begin(s){
   npcs.forEach(removeNpc);npcs=[];S.forEach(x=>{x.spawned=false;x.prog=0});
+  S.forEach(x=>{x.civOn=false;x.civs=null});talkTo=null;
   bands.forEach(b=>b.mule&&scene.remove(b.mule));bands=[];boats.forEach(o=>scene.remove(o.m));boats=[];patrolT=3;
   st=s;st.raid=null;if(st.silver==null){st.silver=30;st.gear={w:st.you==='V'?'hand':'seax',s:0,a:0,h:0};st.pack={bread:2,ale:1};st.tribIn=45}feastT=0;makePlayer();flags();syncFollowers();hud();
   player.a=0;yaw=PI;mode='play';$('ov').classList.add('hidden');
   toast('The saga begins at '+S[F[st.you].home].name,'Find a banner that is not yours and take it.');save();
 }
 function menu(){if(mode!=='play')return;mode='menu';dialog('<h2>Paused</h2><p>'+F[st.you].perk+'</p><div class="btns"><button class="main" id="rs" type="button">Resume</button><button id="ng" type="button">New saga</button></div>');$('rs').onclick=resume;$('ng').onclick=()=>{save();picker()}}
-function resume(){mode='play';$('ov').classList.add('hidden');$('dlg').classList.remove('shop')}
+function resume(){mode='play';talkTo=null;$('ov').classList.add('hidden');$('dlg').classList.remove('shop')}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)menu()});
 
 // ---------- loop ----------

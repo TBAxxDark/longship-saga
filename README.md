@@ -15,6 +15,7 @@ It's a single HTML file. Open `index.html` in a browser to play. It loads three.
 | Jump | Space | |
 | Map | M or click the minimap | Tap the minimap |
 | Trade at a market | E | Trade button |
+| Talk to a villager | T | Talk button |
 | Eat or drink | 1–5 | Tap the pack bar |
 | Menu | Esc | Menu button |
 
@@ -82,3 +83,21 @@ Merchant caravans travel the roads between settlements: a merchant, a laden pack
   - Each robbery adds 1 infamy, up to 5, and every market charges 10% more per point.
   - Infamy fades by 1 every three tributes.
 - You can't rob your own people's merchants.
+
+## Villagers
+
+Every settlement has tilled fields outside its walls, and coastal settlements have a fishing spot on the shore. Villagers work them:
+
+- **Farmers** in straw hats hoe the rows of barley, wheat and beans, and now and then carry the harvest home. They grow bread, and some brew ale.
+- **Fishers** cast their lines from the shore and catch herring.
+- Villagers run from nearby fighting. They are never harmed, even by a stray swing.
+
+Walk up to a villager and press **T** (or tap **Talk**) to speak with them:
+
+- **What news?** War bands on the move, raids happening now, merchants on the road (and which way they went), which people is growing strongest, where to buy mail, and how many warriors guard their own settlement.
+- **Which lands are weak?** The worst-guarded settlement nearby, with its distance and direction, plus the nearest kingdom seat. In enemy lands, villagers make good scouts.
+- **Buy their produce:**
+  - It is cheaper than the market, and 20% cheaper again in your own lands.
+  - Infamy raises the price.
+  - Stock is limited and refills as they work.
+- Their greeting depends on whose land you're in and on your infamy.
