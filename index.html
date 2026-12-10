@@ -491,7 +491,7 @@ function update(dt){
   st.time+=dt;ptime+=dt;planBudget=4;
   // player movement
   let ix=(keys.d||keys.ArrowRight?1:0)-(keys.a||keys.ArrowLeft?1:0)+touchMove.x,iy=(keys.w||keys.ArrowUp?1:0)-(keys.s||keys.ArrowDown?1:0)+touchMove.y;
-  if(keys.q)yaw+=dt*1.8;if(keys.e)yaw-=dt*1.8;
+  if(keys.q)yaw+=dt*1.8;if(keys.e&&nearMarket<0)yaw-=dt*1.8;
   const il=Math.hypot(ix,iy);if(il>1){ix/=il;iy/=il}
   const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=-fz,rz=fx;
   const mx=fx*iy+rx*ix,mz=fz*iy+rz*ix,moving=il>.1;
