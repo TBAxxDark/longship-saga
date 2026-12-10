@@ -31,8 +31,13 @@ Walk into the sea to sail a longship.
 - There are 27 settlements: villages, towns with palisades, and kingdom seats with great halls.
 - Defeat a settlement's garrison, then stand inside it to capture it.
 - Every capture adds warriors to your warband, and they follow you and fight beside you.
-- The two rival peoples raid your settlements on a timer. Reach the raid within 75 seconds or lose the settlement.
-- The rivals also take over neutral kingdoms.
+- Dirt roads link neighbouring settlements, and patrols walk them:
+  - Your own patrols guard your lands and attack any enemy they meet. More of them patrol as your realm grows.
+  - Rival peoples and neutral kingdoms patrol their own lands, and they're hostile when you cross paths.
+- Rival war bands march along the roads to raid your settlements. Vikings, and any people with no road to the target, land by longship instead.
+  - War bands show on the minimap as triangles in their people's colour. A band heading for you gets a dashed line to its target.
+  - Cut a war band off on the way, or meet it at the walls. If it arrives, it raids: drive the raiders off within 75 seconds or lose the settlement.
+- Rival war bands also march on neutral settlements and take them if they arrive in strength.
 - Hold every banner on the island to become High King.
 - Progress saves to your browser's local storage.
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Longship Saga</title>
-<meta name="claude:search" content="An open-world third-person action game set on a low-poly island shaped like early medieval Britain. Play as an Angle, a Saxon or a Viking warrior, walk or sail anywhere, fight the garrisons of villages, towns and kingdom halls, and hold the ground to capture them while rival peoples raid your lands. Earn silver from tribute, loot and plunder, then spend it at settlement markets on weapons, shields, armour, food, ale and mead, hired warriors and feasts. A 3D conquest adventure with a growing warband, a minimap and banners that change colour as you take over the island.">
+<meta name="claude:search" content="An open-world third-person action game set on a low-poly island shaped like early medieval Britain. Play as an Angle, a Saxon or a Viking warrior, walk or sail anywhere, fight the garrisons of villages, towns and kingdom halls, and hold the ground to capture them while rival peoples raid your lands. Earn silver from tribute, loot and plunder, then spend it at settlement markets on weapons, shields, armour, food, ale and mead, hired warriors and feasts. Patrols of every people walk the roads between settlements, and rival war bands march or sail to raid and conquer. A 3D conquest adventure with a growing warband, a minimap and banners that change colour as you take over the island.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -226,10 +226,25 @@ for(const s of S){
   stakes.forEach(([x,z],i)=>{o.position.set(x,getH(x,z)+1.6,z);o.rotation.set((hash(i,3)-.5)*.08,hash(i,4)*3,0);o.scale.y=.85+hash(i,5)*.3;o.updateMatrix();im.setMatrixAt(i,o.matrix)});
   im.castShadow=true;scene.add(im);
 }
+// roads between neighbouring settlements
+const ROADS=[[2,3],[2,6],[2,4],[3,4],[3,5],[4,5],[4,6],[5,7],[4,7],[6,8],[7,10],[7,9],[8,9],[8,26],[8,25],[8,11],[9,11],[9,10],[10,15],[10,14],[14,15],[14,16],[15,16],[11,15],[11,12],[12,25],[12,24],[12,13],[11,13],[11,18],[15,17],[16,17],[17,18],[17,19],[18,19],[18,20],[20,21],[20,22],[13,22],[13,20],[22,23],[21,19],[25,26],[25,24]];
+const ADJ=S.map(()=>[]);ROADS.forEach(([a,b])=>{ADJ[a].push(b);ADJ[b].push(a)});
+const door=s=>s.palR?[s.x+Math.cos(s.gate)*(s.palR+3),s.z+Math.sin(s.gate)*(s.palR+3)]:[s.x,s.z+s.R*.9];
+const roadSegs=ROADS.map(([a,b])=>[door(S[a]),door(S[b])]);
+S.forEach(s=>{if(s.palR)roadSegs.push([door(s),[s.x,s.z+6]])});
+const nearRoad=(x,z,r)=>roadSegs.some(([A,B])=>segD(x,z,A[0],A[1],B[0],B[1])<r);
+{
+  const pos=[];
+  for(const[A,B]of roadSegs){const L=Math.hypot(B[0]-A[0],B[1]-A[1]),n=Math.ceil(L/3),ux=(B[0]-A[0])/L,uz=(B[1]-A[1])/L,w=1.3,px=-uz*w,pz=ux*w;
+    for(let k=0;k<n;k++){const x0=A[0]+ux*L*k/n,z0=A[1]+uz*L*k/n,x1=A[0]+ux*L*(k+1)/n,z1=A[1]+uz*L*(k+1)/n,h0=getH(x0,z0),h1=getH(x1,z1);if(h0<.4||h1<.4)continue;
+      const y0=h0+.22,y1=h1+.22;pos.push(x0+px,y0,z0+pz,x0-px,y0,z0-pz,x1+px,y1,z1+pz,x0-px,y0,z0-pz,x1-px,y1,z1-pz,x1+px,y1,z1+pz)}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.computeVertexNormals();
+  const m=new T.Mesh(g,new T.MeshLambertMaterial({color:'#ad9165',side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));m.receiveShadow=true;scene.add(m);
+}
 // trees and rocks
 {
   const pts=[];seed=4242;
-  for(let k=0;k<14000&&pts.length<1500;k++){const x=(rnd()-.5)*TX,z=(rnd()-.5)*TZ,h=getH(x,z);if(h<2.2||h>19)continue;if(fbm(x*.02+50,z*.02)<.5)continue;if(S.some(s=>Math.hypot(x-s.x,z-s.z)<s.R+9))continue;pts.push([x,h,z,.7+rnd()*.8])}
+  for(let k=0;k<14000&&pts.length<1500;k++){const x=(rnd()-.5)*TX,z=(rnd()-.5)*TZ,h=getH(x,z);if(h<2.2||h>19)continue;if(fbm(x*.02+50,z*.02)<.5)continue;if(S.some(s=>Math.hypot(x-s.x,z-s.z)<s.R+9))continue;if(nearRoad(x,z,4))continue;pts.push([x,h,z,.7+rnd()*.8])}
   const tr=new T.InstancedMesh(new T.CylinderGeometry(.22,.32,2,5),mat('#6b4c31'),pts.length),cr=new T.InstancedMesh(new T.ConeGeometry(2,5.2,7),new T.MeshLambertMaterial({color:'#ffffff'}),pts.length),o=new T.Object3D(),c=new T.Color();
   pts.forEach(([x,y,z,s],i)=>{o.position.set(x,y+1*s,z);o.scale.setScalar(s);o.rotation.set(0,i,0);o.updateMatrix();tr.setMatrixAt(i,o.matrix);o.position.y=y+(2+2.4)*s;o.updateMatrix();cr.setMatrixAt(i,o.matrix);c.set(hash(i,9)<.5?'#3f6b35':'#4d7a3a').multiplyScalar(.85+hash(i,2)*.3);cr.setColorAt(i,c)});
   tr.castShadow=cr.castShadow=true;scene.add(tr,cr);
@@ -376,7 +391,8 @@ function syncFollowers(){
   const al=npcs.filter(n=>n.kind==='ally'&&!n.dead);
   while(al.length<st.followers){const a=Math.random()*6;al.push(spawnNpc(st.you,'ally',-1,player.x+Math.cos(a)*3,player.z+Math.sin(a)*3))}
 }
-const hostile=n=>!n.dead&&n.kind!=='ally';
+const hostile=n=>!n.dead&&n.fac!==st.you;
+let bands=[],boats=[],patrolT=3;
 function toast(t,sub){$('toast').innerHTML='';const d=document.createElement('div');d.textContent=t;$('toast').appendChild(d);if(sub){const s=document.createElement('small');s.textContent=sub;$('toast').appendChild(s)}$('toast').style.opacity=1;toastT=4.5}
 
 function hud(){
@@ -467,23 +483,92 @@ function capture(i){
   hud();save();
   if(st.owners.every(o=>o===st.you)&&!st.won){st.won=true;setTimeout(()=>{mode='menu';dialog('<h2>High King of the island</h2><p>Every village, town and kingdom flies the '+F[st.you].name+' banner. Your saga will be sung for a thousand years.</p><div class="btns"><button class="main" id="keep" type="button">Keep exploring</button><button id="ng" type="button">New saga</button></div>');$('keep').onclick=resume;$('ng').onclick=picker},1500)}
 }
-function startRaid(){
+function route(srcs,dst){
+  const D=S.map(()=>1e9),P=S.map(()=>-1),done=S.map(()=>false);srcs.forEach(i=>D[i]=0);
+  for(;;){let u=-1;S.forEach((_,i)=>{if(!done[i]&&D[i]<1e9&&(u<0||D[i]<D[u]))u=i});if(u<0)break;done[u]=true;if(u===dst)break;
+    for(const v of ADJ[u]){const w=D[u]+Math.hypot(S[u].x-S[v].x,S[u].z-S[v].z);if(w<D[v]){D[v]=w;P[v]=u}}}
+  if(D[dst]>=1e9)return null;const r=[dst];while(P[r[0]]>=0)r.unshift(P[r[0]]);return r;
+}
+function landing(t){
+  const[dx0,dz0]=door(t);let best=null;
+  for(let k=0;k<24;k++){const a=k/24*PI*2,ux=Math.cos(a),uz=Math.sin(a);
+    for(let d=8;d<160;d+=3){if(getH(dx0+ux*d,dz0+uz*d)<-1.2){if(!best||d<best.d)best={d,shore:snap(dx0+ux*(d-7),dz0+uz*(d-7)),sea:[dx0+ux*(d+5),dz0+uz*(d+5)],a:Math.atan2(-ux,-uz)};break}}}
+  return best;
+}
+function makeBand(fac,kind,start,pts,size,target){
+  const b={fac,kind,pts,idx:0,members:[],target,wait:0,at:-1};
+  for(let k=0;k<size;k++){const a=k/size*PI*2,n=spawnNpc(fac,'band',-1,start[0]+Math.cos(a)*2,start[1]+Math.sin(a)*2);n.band=b;b.members.push(n)}
+  bands.push(b);return b;
+}
+function sendWar(fac,t,size){
+  const own=S.filter((_,i)=>st.owners[i]===fac).map(o=>o.i);let start,pts;
+  const r=fac==='V'?null:route(own,t.i);
+  if(r&&r.length>1&&r.length<=7){start=door(S[r[0]]);pts=r.slice(1).map(i=>door(S[i]))}
+  else{const L=landing(t);if(!L)return null;start=L.shore;pts=[door(t)];
+    const bt=longship(F[fac].col);bt.position.set(L.sea[0],0,L.sea[1]);bt.rotation.y=L.a;scene.add(bt);boats.push({m:bt,t:150})}
+  pts.push([t.x,t.z]);
+  const b=makeBand(fac,'war',start,pts,size,t.i);b.bySea=!r||r.length<=1||r.length>7;return b;
+}
+function warOnYou(){
+  if(st.raid||bands.some(b=>b.vsYou))return;
   const rivals=MAIN.filter(f=>f!==st.you&&st.owners.includes(f));
   const mine=S.filter((s,i)=>st.owners[i]===st.you&&Math.hypot(s.x-player.x,s.z-player.z)>60);
-  if(!rivals.length||!mine.length){st.raidIn=60;return}
-  const s=mine[Math.random()*mine.length|0];
-  let fac=rivals[0],bd=1e9;for(const f of rivals)S.forEach((o,i)=>{if(st.owners[i]===f){const d=Math.hypot(o.x-s.x,o.z-s.z);if(d<bd){bd=d;fac=f}}});
-  const n=3+(s.type==='T'?1:s.type==='C'?2:0);
-  for(let k=0;k<n;k++){const a=k/n*PI*2;spawnNpc(fac,'raid',s.i,s.x+Math.cos(a)*5,s.z+Math.sin(a)*5)}
-  st.raid={s:s.i,f:fac,t:75};toast('The '+F[fac].name+' raid '+s.name,'Reach it and drive them off within 75 seconds.');
+  if(!rivals.length||!mine.length)return;
+  const opts=[];for(const f of rivals)for(const s of mine){let d=1e9;S.forEach((o,i)=>{if(st.owners[i]===f)d=Math.min(d,Math.hypot(o.x-s.x,o.z-s.z))});opts.push({f,s,d:d*(0.7+Math.random()*.6)})}
+  opts.sort((a,b)=>a.d-b.d);const{f,s}=opts[0];
+  const b=sendWar(f,s,3+(s.type==='T'?1:s.type==='C'?2:0));if(!b)return;b.vsYou=true;
+  toast('A '+F[f].name+' war band '+(b.bySea?'sails for ':'marches on ')+s.name,'Cut it off on the way, or be at the walls when it arrives.');
 }
-function expandRival(){
+function warExpand(){
   const rivals=MAIN.filter(f=>f!==st.you&&st.owners.includes(f));if(!rivals.length)return;
   const f=rivals[Math.random()*rivals.length|0];
-  let pick=-1,bd=1e9;S.forEach((s,i)=>{if(MAIN.includes(st.owners[i]))return;if(Math.hypot(s.x-player.x,s.z-player.z)<70)return;S.forEach((o,j)=>{if(st.owners[j]===f){const d=Math.hypot(o.x-s.x,o.z-s.z);if(d<bd){bd=d;pick=i}}})});
-  if(pick<0)return;
-  despawn(pick);st.owners[pick]=f;st.gar[pick]=GAR[S[pick].type];flags();hud();
-  toast('The '+F[f].name+' take '+S[pick].name,'Their banner now flies over the '+TYPE[S[pick].type]+'.');
+  let pick=null,bd=1e9;
+  S.forEach((s,i)=>{if(MAIN.includes(st.owners[i])||bands.some(b=>b.target===i))return;
+    const adj=ADJ[i].some(j=>st.owners[j]===f);S.forEach((o,j)=>{if(st.owners[j]===f){const d=Math.hypot(o.x-s.x,o.z-s.z)*(adj?.5:1);if(d<bd){bd=d;pick=s}}})});
+  if(pick)sendWar(f,pick,4+(Math.random()*2|0));
+}
+function spawnPatrol(fac){
+  const own=S.filter((s,i)=>st.owners[i]===fac&&Math.hypot(s.x-player.x,s.z-player.z)>90&&ADJ[i].some(j=>st.owners[j]===fac));
+  if(!own.length)return;
+  const s=own[Math.random()*own.length|0],nb=ADJ[s.i].filter(j=>st.owners[j]===fac),j=nb[Math.random()*nb.length|0];
+  const b=makeBand(fac,'patrol',door(s),[door(S[j])],3,j);b.at=s.i;
+}
+function arrive(b){
+  const t=S[b.target],alive=b.members.filter(n=>!n.dead);
+  if(b.kind==='patrol'){
+    const nb=ADJ[b.target].filter(j=>st.owners[j]===b.fac);
+    if(st.owners[b.target]!==b.fac||!nb.length){b.dissolve=true;return}
+    const next=nb.filter(j=>j!==b.at),j=(next.length?next:nb)[Math.random()*(next.length||nb.length)|0];
+    b.at=b.target;b.target=j;b.pts=[door(S[j])];b.idx=0;b.wait=4+Math.random()*4;return;
+  }
+  b.dissolve=true;
+  if(st.owners[b.target]===st.you){
+    alive.forEach(n=>{n.kind='raid';n.home=b.target;n.band=null});
+    st.raid={s:b.target,f:b.fac,t:75};
+    toast('The '+F[b.fac].name+' raid '+t.name,'Drive them off within 75 seconds or lose it.');return;
+  }
+  if(st.owners[b.target]===b.fac){alive.forEach(removeNpc);return}
+  if(alive.length>=2){despawn(b.target);st.owners[b.target]=b.fac;st.gar[b.target]=Math.min(GAR[t.type]+1,alive.length+1);flags();hud();
+    toast('The '+F[b.fac].name+' take '+t.name,'Their banner now flies over the '+TYPE[t.type]+'.')}
+  alive.forEach(removeNpc);
+}
+function bandsTick(dt){
+  for(const b of bands){
+    const alive=b.members.filter(n=>!n.dead&&!n.gone&&n.band===b);b.lead=alive[0];
+    if(!alive.length){b.dead=true;if(b.vsYou&&!st.raid)toast('The war band is broken','The '+F[b.fac].name+' will not reach '+S[b.target].name+'.');continue}
+    if(b.dissolve){if(alive.every(n=>Math.hypot(n.x-player.x,n.z-player.z)>150)){alive.forEach(removeNpc);b.dead=true}continue}
+    if(b.wait>0){b.wait-=dt;continue}
+    const L=b.lead,w=b.pts[b.idx];
+    if(!L.eng&&Math.hypot(L.x-w[0],L.z-w[1])<(b.idx===b.pts.length-1&&b.kind==='war'?4:6)){b.idx++;if(b.idx>=b.pts.length)arrive(b)}
+  }
+  bands=bands.filter(b=>!b.dead);npcs=npcs.filter(n=>!n.gone);
+  boats.forEach(o=>{o.t-=dt;if(o.t<=0)scene.remove(o.m)});boats=boats.filter(o=>o.t>0);
+  patrolT-=dt;
+  if(patrolT<=0){patrolT=12;
+    const own=st.owners.filter(o=>o===st.you).length,fr=bands.filter(b=>b.kind==='patrol'&&b.fac===st.you).length;
+    if(fr<Math.min(3,Math.floor(own/3)))spawnPatrol(st.you);
+    else{const foes=[...new Set(st.owners)].filter(f=>f!==st.you);if(bands.filter(b=>b.kind==='patrol'&&b.fac!==st.you).length<4&&foes.length)spawnPatrol(foes[Math.random()*foes.length|0])}
+  }
 }
 function despawn(i){npcs.forEach(n=>{if(n.kind==='def'&&n.home===i&&!n.dead)removeNpc(n)});npcs=npcs.filter(n=>!n.gone);S[i].spawned=false}
 
@@ -540,7 +625,8 @@ function update(dt){
   });
   if(capS&&st.owners[capS.s.i]!==st.you){$('cap').style.display='block';$('capt').textContent=capS.left?'Defeat the garrison of '+capS.s.name+': '+capS.left+' left':'Hold the ground to take '+capS.s.name;$('capb').style.width=(capS.left?0:capS.s.prog*100)+'%'}else $('cap').style.display='none';
   // npcs
-  const allies=npcs.filter(n=>n.kind==='ally'&&!n.dead);
+  bandsTick(dt);
+  const allies=npcs.filter(n=>n.kind==='ally'&&!n.dead),friends=npcs.filter(n=>!n.dead&&n.fac===st.you),foeCands=player.sail?friends:[player,...friends];
   let slot=0;
   for(const n of npcs){
     if(n.dead){n.deadT+=dt;n.m.g.rotation.x=Math.max(-PI/2,-n.deadT*5);n.m.g.position.y=n.y-Math.max(0,n.deadT-2.5)*.8;if(n.deadT>4)removeNpc(n);continue}
@@ -551,18 +637,24 @@ function update(dt){
       else{const a=player.a+PI+(slot-(allies.length-1)/2)*.5,r=3+(slot%3);tx=player.x+Math.sin(a)*r;tz=player.z+Math.cos(a)*r;if(!los(player.x,player.z,tx,tz)){tx=player.x;tz=player.z}const dd=Math.hypot(tx-n.x,tz-n.z);spd=dd>1?Math.min(13,dd*1.6):0}
       slot++;
       if(Math.hypot(player.x-n.x,player.z-n.z)>55&&!player.sail){const a=Math.random()*6;[n.x,n.z]=snap(player.x+Math.cos(a)*3,player.z+Math.sin(a)*3);n.path=null}
+    }else if(n.fac===st.you){
+      let bd=n.eng?40:20;for(const e of npcs){if(!hostile(e))continue;const d=Math.hypot(e.x-n.x,e.z-n.z);if(d<bd){bd=d;tgt=e}}
+      n.eng=!!tgt;
+      if(tgt){tx=tgt.x;tz=tgt.z;spd=6.4}else [tx,tz,spd]=bandStep(n);
     }else{
-      const home=S[n.home];let bd=n.eng?60:n.kind==='raid'?30:22;
-      const cands=player.sail?allies:[player,...allies];
-      for(const c of cands){const d=Math.hypot(c.x-n.x,c.z-n.z);if(d<bd){bd=d;tgt=c}}
-      if(Math.hypot(n.x-home.x,n.z-home.z)>48&&n.kind==='def')tgt=null;
+      const home=n.home>=0?S[n.home]:null;let bd=n.eng?60:n.kind==='raid'?30:n.kind==='band'?24:22;
+      for(const c of foeCands){const d=Math.hypot(c.x-n.x,c.z-n.z);if(d<bd){bd=d;tgt=c}}
+      if(n.kind==='def'&&Math.hypot(n.x-home.x,n.z-home.z)>48)tgt=null;
       n.eng=!!tgt;
       if(tgt){tx=tgt.x;tz=tgt.z;spd=6.2}
+      else if(n.kind==='band')[tx,tz,spd]=bandStep(n);
       else{n.wt-=dt;if(n.wt<=0){n.wt=2+Math.random()*4;const a=Math.random()*6,r=Math.random()*home.R*.6;n.wx=home.x+Math.cos(a)*r;n.wz=home.z+Math.sin(a)*r;if(blocked(n.wx,n.wz))n.wt=0}tx=n.wx;tz=n.wz;spd=Math.hypot(tx-n.x,tz-n.z)>1?2.2:0}
     }
     const dx=tx-n.x,dz=tz-n.z,d=Math.hypot(dx,dz);
     if(tgt&&d<1.8){spd=0;n.a+=angTo(n.a,Math.atan2(dx,dz))*.3}
-    if(spd>0&&d>.01){
+    const far=Math.hypot(n.x-player.x,n.z-player.z)>170;n.m.g.visible=!far;
+    if(far){if(spd>0&&d>.01){const step=Math.min(spd*dt,d);n.x+=dx/d*step;n.z+=dz/d*step;n.a=Math.atan2(dx,dz)}n.path=null}
+    else if(spd>0&&d>.01){
       const[wx,wz]=navTo(n,tx,tz,dt),ex=wx-n.x,ez=wz-n.z,ed=Math.hypot(ex,ez)||1,step=Math.min(spd*dt,ed),ox=n.x,oz=n.z;
       const nx=n.x+ex/ed*step,nz=n.z+ez/ed*step;if(getH(nx,nz)>-.4){n.x=nx;n.z=nz}
       n.a+=angTo(n.a,Math.atan2(ex,ez))*Math.min(1,dt*10);
@@ -572,26 +664,35 @@ function update(dt){
     n.y=Math.max(getH(n.x,n.z),-.4);
     n.cd-=dt;
     if(tgt&&d<2&&n.cd<=0&&n.atk<=0){n.atk=.38;n.hit=false;n.cd=1.1+Math.random()*.5}
-    if(n.atk>0){n.atk-=dt;if(!n.hit&&n.atk<.2){n.hit=true;if(tgt&&Math.hypot(tgt.x-n.x,tgt.z-n.z)<2.5){if(tgt===player)hurtPlayer(n.kind==='ally'?0:9);else{tgt.hp-=n.kind==='ally'?(feastT>0?31:22):9;if(tgt.hp<=0)kill(tgt)}}}}
-    if(n.kind==='ally'&&n.hp<n.max)n.hp=Math.min(n.max,n.hp+dt*2);
+    if(n.atk>0){n.atk-=dt;if(!n.hit&&n.atk<.2){n.hit=true;if(tgt&&Math.hypot(tgt.x-n.x,tgt.z-n.z)<2.5){if(tgt===player)hurtPlayer(9);else{tgt.hp-=n.kind==='ally'?(feastT>0?31:22):n.fac===st.you?14:9;if(tgt.hp<=0)kill(tgt)}}}}
+    if(n.fac===st.you&&!n.eng&&n.hp<n.max)n.hp=Math.min(n.max,n.hp+dt*2);
     animate(n,dt,spd>.5,spd*.8);
   }
   for(const n of npcs)for(const o of npcs){if(n===o||n.dead||o.dead)continue;const dx=n.x-o.x,dz=n.z-o.z,d=Math.hypot(dx,dz);if(d<.9&&d>0){n.x+=dx/d*(.9-d)*.5;n.z+=dz/d*(.9-d)*.5}}
   npcs=npcs.filter(n=>!n.gone);
   // raids
   st.raidIn-=dt;st.expandIn-=dt;
-  if(!st.raid&&st.raidIn<=0){st.raidIn=100+Math.random()*60;startRaid()}
-  if(st.expandIn<=0){st.expandIn=130+Math.random()*60;expandRival()}
+  if(st.raidIn<=0){st.raidIn=110+Math.random()*60;warOnYou()}
+  if(st.expandIn<=0){st.expandIn=120+Math.random()*60;warExpand()}
+  const wb=bands.find(b=>b.vsYou&&!b.dissolve);
+  if(!st.raid&&wb&&wb.lead){const t=S[wb.target],d=Math.round(Math.hypot(wb.lead.x-t.x,wb.lead.z-t.z));$('raid').style.display='block';$('raid').innerHTML='';const b=document.createElement('b');b.textContent=F[wb.fac].name+' war band';$('raid').append(b,document.createTextNode(' '+(wb.bySea?'sailing for ':'marching on ')+t.name+', '+d+' m away, '+wb.members.filter(n=>!n.dead).length+' warriors'))}
+  else if(!st.raid)$('raid').style.display='none';
   if(st.raid){
     const r=st.raid,s=S[r.s];r.t-=dt;const left=npcs.filter(n=>n.kind==='raid'&&n.home===r.s&&!n.dead).length;
     $('raid').style.display='block';$('raid').innerHTML='';const b=document.createElement('b');b.textContent='Raid on '+s.name;$('raid').append(b,document.createTextNode(' '+left+' raiders, '+Math.ceil(r.t)+'s'));
-    if(!left){st.raid=null;$('raid').style.display='none';toast(s.name+' holds','The raiders are driven back to the sea.');save()}
+    if(!left){st.raid=null;$('raid').style.display='none';toast(s.name+' holds','The raiders are cut down. The '+F[r.f].name+' will think twice.');save()}
     else if(r.t<=0){st.raid=null;$('raid').style.display='none';st.owners[r.s]=r.f;st.gar[r.s]=left;s.spawned=true;npcs.forEach(n=>{if(n.kind==='raid'&&n.home===r.s)n.kind='def'});flags();hud();toast('The '+F[r.f].name+' take '+s.name,'Win it back from their garrison.');save()}
   }
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0}
   saveT+=dt;if(saveT>8){saveT=0;save()}
 }
-function kill(n){if(n.dead)return;n.dead=true;n.deadT=0;if(n.kind!=='ally')earn((n.kind==='raid'?4:2)+(Math.random()*4|0),'loot');if(n.kind==='ally'){st.followers=Math.max(0,st.followers-1);hud()}}
+function bandStep(n){
+  const b=n.band;if(!b||!b.lead||b.wait>0||b.dissolve&&b.kind!=='war')return[n.x,n.z,0];
+  if(n===b.lead){const w=b.pts[Math.min(b.idx,b.pts.length-1)];return[w[0],w[1],b.fac===st.you?4.6:5.2]}
+  const L=b.lead,k=b.members.indexOf(n),a=L.a+PI+(k-1.5)*.7,r=2.4+(k%2)*1.4,tx=L.x+Math.sin(a)*r,tz=L.z+Math.cos(a)*r,dd=Math.hypot(tx-n.x,tz-n.z);
+  return[tx,tz,dd>1?Math.min(8,dd*1.5):0];
+}
+function kill(n){if(n.dead)return;n.dead=true;n.deadT=0;if(n.fac!==st.you&&Math.hypot(n.x-player.x,n.z-player.z)<60)earn((n.kind==='raid'?4:2)+(Math.random()*4|0),'loot');if(n.kind==='ally'){st.followers=Math.max(0,st.followers-1);hud()}}
 
 // ---------- camera, labels, minimap ----------
 const labs=S.map(s=>{const d=document.createElement('div');d.className='lab';const b=document.createElement('div');b.textContent=s.name;const sm=document.createElement('small');d.append(b,sm);$('labels').appendChild(d);return{d,sm}});
@@ -619,6 +720,9 @@ function minimap(){
   const W=mm.width,H=mm.height;mx.imageSmoothingEnabled=true;mx.drawImage(mmBg,0,0,W,H);
   const px=x=>(x/TX+.5)*W,pz=z=>(z/TZ+.5)*H,k=W/336;
   S.forEach((s,i)=>{const o=st?st.owners[i]:KO[s.kingdom];mx.fillStyle=F[o].col;mx.strokeStyle='#13232c';mx.lineWidth=2*k;const r=(s.type==='C'?9:s.type==='T'?7:5)*k;mx.beginPath();if(s.type==='V')mx.arc(px(s.x),pz(s.z),r,0,7);else mx.rect(px(s.x)-r,pz(s.z)-r,r*2,r*2);mx.fill();mx.stroke()});
+  for(const b of bands){if(!b.lead)continue;const x=px(b.lead.x),z=pz(b.lead.z);
+    if(b.vsYou){const t=S[b.target];mx.strokeStyle='rgba(255,107,90,.8)';mx.setLineDash([4*k,4*k]);mx.lineWidth=2*k;mx.beginPath();mx.moveTo(x,z);mx.lineTo(px(t.x),pz(t.z));mx.stroke();mx.setLineDash([])}
+    mx.fillStyle=F[b.fac].col;mx.strokeStyle=b.fac===(st&&st.you)?'#fff':'#13232c';mx.lineWidth=2*k;mx.beginPath();mx.moveTo(x,z-6*k);mx.lineTo(x+5*k,z+4*k);mx.lineTo(x-5*k,z+4*k);mx.closePath();mx.fill();mx.stroke()}
   if(st&&st.raid){const s=S[st.raid.s];mx.strokeStyle='#ff6b5a';mx.lineWidth=3*k;mx.beginPath();mx.arc(px(s.x),pz(s.z),(14+Math.sin(ptime*6)*4)*k,0,7);mx.stroke()}
   if(player){mx.save();mx.translate(px(player.x),pz(player.z));mx.rotate(-player.a+PI);mx.fillStyle='#fff';mx.strokeStyle='#13232c';mx.lineWidth=2*k;mx.beginPath();mx.moveTo(0,-11*k);mx.lineTo(7*k,8*k);mx.lineTo(-7*k,8*k);mx.closePath();mx.fill();mx.stroke();mx.restore()}
 }
@@ -678,6 +782,7 @@ function picker(){
 }
 function begin(s){
   npcs.forEach(removeNpc);npcs=[];S.forEach(x=>{x.spawned=false;x.prog=0});
+  bands=[];boats.forEach(o=>scene.remove(o.m));boats=[];patrolT=3;
   st=s;st.raid=null;if(st.silver==null){st.silver=30;st.gear={w:st.you==='V'?'hand':'seax',s:0,a:0,h:0};st.pack={bread:2,ale:1};st.tribIn=45}feastT=0;makePlayer();flags();syncFollowers();hud();
   player.a=0;yaw=PI;mode='play';$('ov').classList.add('hidden');
   toast('The saga begins at '+S[F[st.you].home].name,'Find a banner that is not yours and take it.');save();
