@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Longship Saga</title>
-<meta name="claude:search" content="An open-world third-person action game set on a low-poly island shaped like early medieval Britain. Play as an Angle, a Saxon or a Viking warrior, walk or sail anywhere, fight the garrisons of villages, towns and kingdom halls, and hold the ground to capture them while rival peoples raid your lands. A 3D conquest adventure with a growing warband, a minimap and banners that change colour as you take over the island.">
+<meta name="claude:search" content="An open-world third-person action game set on a low-poly island shaped like early medieval Britain. Play as an Angle, a Saxon or a Viking warrior, walk or sail anywhere, fight the garrisons of villages, towns and kingdom halls, and hold the ground to capture them while rival peoples raid your lands. Earn silver from tribute, loot and plunder, then spend it at settlement markets on weapons, shields, armour, food, ale and mead, hired warriors and feasts. A 3D conquest adventure with a growing warband, a minimap and banners that change colour as you take over the island.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -63,25 +63,50 @@ button:focus-visible{outline:3px solid #f3e6c4;outline-offset:2px}
 #knob{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:rgba(243,230,196,.8)}
 #tbtn{position:fixed;z-index:3;right:20px;bottom:250px;display:none;flex-direction:column;gap:12px}
 #tbtn button{width:76px;height:76px;border-radius:50%;padding:0;font-size:15px;background:rgba(36,66,79,.85)}
+.hide{display:none!important}
 #tbtn button.on{background:var(--you);color:#13232c}
 body.touch #pad,body.touch #tbtn{display:flex}
 body.touch #pad{display:block}
 body.touch #help{display:none}
-@media(max-width:640px){.picks{grid-template-columns:minmax(0,1fr)}.dlg h2{font-size:34px}#mm{width:120px;height:157px}#tbtn{bottom:190px}#tr .row{gap:10px}#tl{width:200px}#tl .who{font-size:20px}#toast{font-size:21px;top:110px}}
+.purse{display:flex;align-items:baseline;gap:6px;margin-top:4px;font-size:15px}
+.purse b{font-size:20px;color:#f1d27a;font-variant-numeric:tabular-nums}
+#coin{font-size:14px;color:#f1d27a;min-height:18px;transition:opacity .6s}
+#buff{font-size:14px;color:#ffb38a}
+#qb{left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;pointer-events:auto}
+#qb button{min-height:52px;min-width:64px;padding:4px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;font-size:13px;font-weight:600;background:var(--glass);border-color:var(--edge)}
+#qb button b{font-size:16px}
+#qb button:disabled{opacity:.4}
+#qb button i{font-style:normal;font-size:11px;color:#c6d3d1}
+#prompt{left:50%;bottom:80px;transform:translateX(-50%);display:none;text-align:center}
+.tabs{display:flex;gap:6px;margin:4px 0 12px;flex-wrap:wrap}
+.tabs button.on{background:#f3e6c4;color:#13232c}
+.goods{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;max-height:min(52vh,460px);overflow-y:auto;padding-right:4px}
+.good{border:1px solid var(--edge);border-radius:10px;padding:10px 12px;background:#17303a;display:flex;flex-direction:column;gap:4px}
+.good h4{margin:0;font-size:17px}
+.good p{margin:0;font-size:14px;color:#c6d3d1;flex:1}
+.good .buy{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px;margin-top:4px}
+.good .price{font-weight:800;color:#f1d27a;white-space:nowrap}
+.good button{min-height:40px;padding:0 12px;font-size:15px;white-space:nowrap;margin-left:auto}
+.good button:disabled{opacity:.5;cursor:default}
+.dlg.shop{max-width:860px}
+.shophead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px}
+@media(max-width:640px){.picks{grid-template-columns:minmax(0,1fr)}.dlg h2{font-size:34px}#mm{width:120px;height:157px}#tbtn{bottom:190px}#qb{left:12px;transform:none;bottom:170px;flex-wrap:wrap;max-width:calc(100vw - 120px)}#qb button{min-width:52px;min-height:48px}#prompt{bottom:auto;top:130px}#tr .row{display:none}#tr{padding:6px 10px}#tl{width:min(200px,calc(100vw - 150px))}#tl .who{font-size:20px}#toast{font-size:21px;top:200px}}
 </style>
 </head>
 <body>
 <div id="game"></div>
 <div id="labels"></div>
-<div class="hud panel" id="tl"><div class="who" id="who">Longship Saga</div><div class="hp"><i id="hpb" style="width:100%"></i></div><div class="small" id="band">Warband: 0 sworn followers</div></div>
+<div class="hud panel" id="tl"><div class="who" id="who">Longship Saga</div><div class="hp"><i id="hpb" style="width:100%"></i></div><div class="small" id="band">Warband: 0 sworn followers</div><div class="purse"><b id="silver">0</b> silver</div><div id="coin"></div><div id="buff"></div></div>
 <div class="hud panel" id="tr"><div class="row"><span>Villages<b id="cv">0</b></span><span>Towns<b id="ct">0</b></span><span>Kingdoms<b id="ck">0</b></span></div><div class="small" id="ctot">0 of 27 settlements</div></div>
 <div class="hud" id="toast"></div>
 <div class="hud panel" id="raid"></div>
+<div class="hud panel" id="prompt"></div>
+<div class="hud" id="qb"></div>
 <div class="hud panel" id="cap"><div id="capt">Taking</div><div class="hp"><i id="capb" style="width:0"></i></div></div>
-<div class="hud panel" id="help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move, drag to look, click or <kbd>F</kbd> to strike, <kbd>Shift</kbd> run, <kbd>Space</kbd> jump, <kbd>M</kbd> map, <kbd>Esc</kbd> menu. Walk into the sea to sail.</div>
+<div class="hud panel" id="help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move, drag to look, click or <kbd>F</kbd> to strike, <kbd>Shift</kbd> run, <kbd>Space</kbd> jump, <kbd>M</kbd> map, <kbd>E</kbd> trade at your markets, <kbd>1</kbd>–<kbd>5</kbd> eat or drink, <kbd>Esc</kbd> menu. Walk into the sea to sail.</div>
 <canvas class="hud" id="mm" width="336" height="440" aria-label="Minimap"></canvas>
 <div id="pad"><div id="knob"></div></div>
-<div id="tbtn"><button type="button" id="tAtk">Strike</button><button type="button" id="tRun">Run</button><button type="button" id="tMenu">Menu</button></div>
+<div id="tbtn"><button type="button" id="tAtk">Strike</button><button type="button" id="tRun">Run</button><button type="button" id="tTrade" class="hide">Trade</button><button type="button" id="tMenu">Menu</button></div>
 <div class="ov" id="ov"><div class="dlg" id="dlg"><h2>Longship Saga</h2><p id="loadmsg">Raising the island from the sea…</p></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -186,6 +211,11 @@ for(const s of S){
     if(s.type==='C'){house(s.x,s.z-4,0,16,7,3.8,'#7a5a3a','#c49a4e');mesh(box(.6,6,.6),mat('#5a4026'),s.x-8.3,s.base+3,s.z-4);mesh(box(.6,6,.6),mat('#5a4026'),s.x+8.3,s.base+3,s.z-4)}
     const n=s.type==='C'?5:6;for(let k=0;k<n;k++){const a=-PI/2+(k+.5)/n*PI*1.5+PI*.25+rnd()*.2,r=s.type==='C'?15:9+rnd()*4;house(s.x+Math.cos(a)*r,s.z+Math.sin(a)*r,-a+PI/2,6+rnd()*2,3.6,2.3,rnd()<.5?'#8a6a48':'#9e7d55','#b8944f')}
   }
+  {const ox=s.type==='C'?-5:0,oz=s.type==='C'?6:s.type==='T'?5:3;s.mx=s.x+ox;s.mz=s.z+oz;const y=getH(s.mx,s.mz),g=new T.Group();g.position.set(s.mx,y,s.mz);scene.add(g);
+   mesh(box(3.2,1,1.1),mat('#7a5534'),0,.5,.3,g);for(const a of[-1.5,1.5])for(const b of[-.4,1])mesh(box(.15,2.6,.15),mat('#4a3826'),a,1.3,b,g);
+   for(let k=0;k<4;k++){const aw=mesh(box(.8,.08,1.9),mat(k%2?'#efe2c0':'#b8382c'),-1.2+k*.8,2.65,.3,g);aw.rotation.x=-.25}
+   mesh(new T.CylinderGeometry(.3,.3,.5,8),mat('#9a6b3a'),-.9,1.25,.3,g);mesh(box(.6,.3,.4),mat('#d9c48a'),.6,1.15,.3,g);
+   colliders.push({x:s.mx,z:s.mz+.3,c:1,s:0,hx:1.6,hz:.6})}
   const fx=s.x+(s.type==='C'?6:0),fz=s.z+(s.type==='C'?6:0),fy=getH(fx,fz);
   mesh(new T.CylinderGeometry(.12,.15,10,6),mat('#4a3826'),fx,fy+5,fz);
   s.flagMat=new T.MeshLambertMaterial({color:'#888',side:T.DoubleSide});
@@ -280,34 +310,61 @@ function navTo(n,tx,tz,dt){
 
 // ---------- characters ----------
 const G={leg:box(.24,.82,.26),torso:box(.66,.8,.38),arm:box(.2,.66,.22),head:new T.SphereGeometry(.21,8,6),helm:new T.ConeGeometry(.24,.3,8),blade:box(.08,1,.05),shield:new T.CylinderGeometry(.46,.46,.07,12),boss:new T.SphereGeometry(.11,6,4),haft:box(.06,1.1,.06),axe:box(.05,.34,.3)};
-function warrior(fac,axe){
-  const col=F[fac].col,g=new T.Group();
+function warrior(fac,axe,gear){
+  const col=F[fac].col,g=new T.Group(),gw=gear?gear.w:(axe?'hand':'seax'),gs=gear?gear.s:0,ga=gear?gear.a:0,gh=gear?gear.h:-1;
   const lL=new T.Group(),lR=new T.Group(),aL=new T.Group(),aR=new T.Group();
   lL.position.set(-.15,.85,0);lR.position.set(.15,.85,0);aL.position.set(-.43,1.58,0);aR.position.set(.43,1.58,0);
   mesh(G.leg,mat('#5b4a3a'),0,-.41,0,lL);mesh(G.leg,mat('#5b4a3a'),0,-.41,0,lR);
   mesh(G.torso,mat(col),0,1.25,0,g);mesh(box(.68,.1,.4),mat('#3a2a1c'),0,.92,0,g);
-  mesh(G.head,mat('#e0b48e'),0,1.84,0,g);mesh(G.helm,mat('#8a9196'),0,2.02,0,g);
+  mesh(G.head,mat('#e0b48e'),0,1.84,0,g);
+  if(gh===0)mesh(new T.SphereGeometry(.23,8,4,0,PI*2,0,PI/2),mat('#7a5534'),0,1.86,0,g);
+  else if(gh===1){mesh(new T.ConeGeometry(.27,.38,8),mat('#aab2b6'),0,2.05,0,g);mesh(box(.05,.22,.05),mat('#aab2b6'),0,1.86,.21,g)}
+  else mesh(G.helm,mat('#8a9196'),0,2.02,0,g);
+  if(ga===1)mesh(box(.72,.66,.44),mat('#7a5534'),0,1.3,0,g);
+  if(ga===2){mesh(box(.72,.86,.44),mat('#8c949a'),0,1.2,0,g);mesh(box(.24,.3,.24),mat('#8c949a'),.43,1.5,0,g);mesh(box(.24,.3,.24),mat('#8c949a'),-.43,1.5,0,g)}
   mesh(G.arm,mat(col),0,-.3,0,aL);mesh(G.arm,mat(col),0,-.3,0,aR);
-  const sh=mesh(G.shield,mat(col),-.08,-.42,.2,aL);sh.rotation.x=PI/2;mesh(G.boss,mat('#9aa0a4'),-.08,-.42,.25,aL);
-  if(axe){mesh(G.haft,mat('#5a4026'),0,-.62,.32,aR).rotation.x=PI/2;mesh(G.axe,mat('#b9c0c4'),0,-.5,.85,aR)}
-  else{const b=mesh(G.blade,mat('#cfd6da'),0,-.62,.5,aR);b.rotation.x=PI/2}
+  const sh=mesh(G.shield,mat(col),-.08,-.42,.2,aL);sh.rotation.x=PI/2;
+  const bs=mesh(G.boss,mat('#9aa0a4'),-.08,-.42,.25,aL);if(gs>=2)bs.scale.setScalar(1.5);
+  if(gs>=1){const rim=mesh(new T.CylinderGeometry(.5,.5,.05,14),mat(gs>=3?'#d8c9a0':'#4a3424'),-.08,-.42,.17,aL);rim.rotation.x=PI/2}
+  if(gs>=3){for(const r of[0,PI/2]){const sp=mesh(box(.12,.86,.02),mat('#efe2c0'),-.08,-.42,.24,aL);sp.rotation.set(PI/2,0,r+PI/4)}}
+  const hf=(len,z)=>{const m=mesh(box(.06,len,.06),mat('#5a4026'),0,-.62,z,aR);m.rotation.x=PI/2;return m};
+  if(gw==='hand'){hf(1.1,.32);mesh(G.axe,mat('#b9c0c4'),0,-.5,.85,aR)}
+  else if(gw==='axe'){hf(1.3,.4);mesh(box(.05,.5,.38),mat('#c3cacd'),0,-.45,1.0,aR)}
+  else if(gw==='dane'){hf(2.1,.6);mesh(box(.05,.7,.5),mat('#c3cacd'),0,-.4,1.55,aR)}
+  else if(gw==='spear'){hf(2.6,.75);const tip=mesh(new T.ConeGeometry(.07,.4,4),mat('#c3cacd'),0,-.62,2.2,aR);tip.rotation.x=PI/2}
+  else if(gw==='sword'){const b=mesh(box(.09,1.3,.04),mat('#dfe5e8'),0,-.62,.72,aR);b.rotation.x=PI/2;mesh(box(.36,.06,.08),mat('#b08a3e'),0,-.62,.1,aR)}
+  else{const b=mesh(G.blade,mat('#cfd6da'),0,-.62,.42,aR);b.rotation.x=PI/2;b.scale.y=.8}
   g.add(lL,lR,aL,aR);scene.add(g);
   return{g,lL,lR,aL,aR};
 }
 
+// ---------- economy data ----------
+const TIER={V:0,T:1,C:2},TNAME=['villages','towns','kingdom seats'];
+const WP={seax:{n:'Seax',d:1,r:2.9,p:0,t:'A long knife. Quick, but light.'},hand:{n:'Hand axe',d:1,r:2.9,p:0,t:'A woodsman\'s axe pressed into war.'},spear:{n:'Ash spear',d:1.15,r:3.6,p:35,at:0,t:'Long reach: strike before they close.'},axe:{n:'Bearded axe',d:1.4,r:2.9,p:85,at:1,t:'Hooks shields and bites deep.'},sword:{n:'Pattern-welded sword',d:1.65,r:3.1,p:180,at:2,t:'A smith\'s masterwork. Fast and deadly.'},dane:{n:'Dane axe',d:2.05,r:3.4,p:320,at:2,t:'A two-handed axe that fells a man in one blow.'}};
+const WORDER=['seax','hand','spear','axe','sword','dane'];
+const SHD=[{n:'Plain shield',v:0,p:0},{n:'Rawhide-rimmed shield',v:.1,p:30,at:0,t:'Rawhide edge holds against blows.'},{n:'Iron-bossed shield',v:.2,p:75,at:1,t:'A heavy iron boss turns aside blades.'},{n:'Painted linden shield',v:.3,p:160,at:2,t:'Seasoned linden, fully rimmed. The best wall there is.'}];
+const ARM=[{n:'Wool tunic',hp:0,p:0},{n:'Leather jerkin',hp:25,p:45,at:0,t:'Hardened leather over the chest.'},{n:'Mail byrnie',hp:60,p:220,at:2,t:'Thousands of iron rings. Worth a farm.'}];
+const HLM=[{n:'Leather cap',hp:0,p:0},{n:'Iron helm',hp:20,p:70,at:1,t:'A riveted helm with a nose guard.'}];
+const PV=[{k:'bread',n:'Rye bread',s:'Bread',heal:25,p:3,at:0,t:'Restores 25 health.'},{k:'fish',n:'Smoked herring',s:'Herring',heal:40,p:5,at:0,t:'Restores 40 health.'},{k:'ale',n:'Ale',s:'Ale',heal:10,buff:[.2,30,'Courage'],p:4,at:0,t:'Restores 10 health. Courage: hit 20% harder for 30s.'},{k:'boar',n:'Roast boar',s:'Boar',heal:90,p:14,at:1,t:'Restores 90 health.'},{k:'mead',n:'Mead',s:'Mead',heal:20,buff:[.4,45,'Battle-fury'],p:12,at:1,t:'Restores 20 health. Battle-fury: hit 40% harder for 45s.'}];
+const TRIB={V:4,T:10,C:20},PLUN={V:15,T:35,C:70},PACKMAX=9;
+const hirePrice=()=>30+5*npcs.filter(n=>n.kind==='ally'&&!n.dead).length,feastPrice=()=>6+4*npcs.filter(n=>n.kind==='ally'&&!n.dead).length;
+const pMax=()=>100+ARM[st.gear.a].hp+HLM[st.gear.h].hp;
+
 // ---------- state ----------
+let nearMarket=-1,feastT=0,shopTab='arms',shopAt=-1;
 let st=null,mode='load',npcs=[],player=null,ptime=0,keys={},yaw=.6,pitch=.38,camD=8,toastT=0,saveT=0,mmT=0,touchMove={x:0,y:0},runToggle=false,demoA=0;
 const you=()=>st.you;
 function fresh(f){
-  return{you:f,owners:S.map(s=>KO[s.kingdom]),gar:S.map(s=>GAR[s.type]+(MAIN.includes(KO[s.kingdom])?1:0)),px:S[F[f].home].x,pz:S[F[f].home].z+(S[F[f].home].palR?S[F[f].home].palR-3:7),followers:f==='A'?3:1,raidIn:100,expandIn:140,time:0,won:false};
+  return{you:f,owners:S.map(s=>KO[s.kingdom]),gar:S.map(s=>GAR[s.type]+(MAIN.includes(KO[s.kingdom])?1:0)),px:S[F[f].home].x,pz:S[F[f].home].z+(S[F[f].home].palR?S[F[f].home].palR-3:7),followers:f==='A'?3:1,raidIn:100,expandIn:140,time:0,won:false,silver:30,gear:{w:f==='V'?'hand':'seax',s:0,a:0,h:0},pack:{bread:2,ale:1},tribIn:45};
 }
 function flags(){S.forEach((s,i)=>s.flagMat.color.set(F[st.owners[i]].col))}
 
 function makePlayer(){
   if(player){scene.remove(player.m.g);scene.remove(player.boat)}
-  player={m:warrior(st.you,st.you==='V'),x:st.px,z:st.pz,y:getH(st.px,st.pz),vy:0,a:0,hp:100,atk:0,hit:false,phase:0,hurtT:9,sail:false};
+  player={m:warrior(st.you,st.you==='V',st.gear),x:st.px,z:st.pz,y:getH(st.px,st.pz),vy:0,a:0,hp:pMax(),buff:null,atk:0,hit:false,phase:0,hurtT:9,sail:false};
   player.boat=longship(F[st.you].col);player.boat.visible=false;scene.add(player.boat);
 }
+function regear(){const g=player.m.g;scene.remove(g);player.m=warrior(st.you,st.you==='V',st.gear);player.m.g.position.copy(g.position);player.m.g.rotation.y=player.a}
 function snap(x,z){if(!blocked(x,z))return[x,z];const c=freeCell(gx(x),gz(z));return c<0?[x,z]:[ccx(c%GW),ccz((c/GW)|0)]}
 function spawnNpc(fac,kind,home,x,z){
   [x,z]=snap(x,z);
@@ -329,15 +386,29 @@ function hud(){
   const own=S.filter((s,i)=>st.owners[i]===st.you),c=t=>own.filter(s=>s.type===t).length;
   $('cv').textContent=c('V');$('ct').textContent=c('T');$('ck').textContent=c('C');$('ctot').textContent=own.length+' of 27 settlements';
   const f=npcs.filter(n=>n.kind==='ally'&&!n.dead).length;$('band').textContent='Warband: '+f+(f===1?' sworn follower':' sworn followers');
+  $('silver').textContent=st.silver;
+  $('qb').innerHTML=PV.map((v,i)=>'<button type="button" data-use="'+v.k+'"'+((st.pack[v.k]||0)?'':' disabled')+' aria-label="'+v.n+'"><i>'+(i+1)+'</i>'+v.s+'<b>'+(st.pack[v.k]||0)+'</b></button>').join('');
 }
+let coinT=0;
+function coin(t){$('coin').textContent=t;$('coin').style.opacity=1;coinT=4}
+function earn(n,why){if(n<=0)return;st.silver+=n;coin('+'+n+' silver'+(why?', '+why:''));hud()}
+function use(k){
+  if(mode!=='play'||!(st.pack[k]>0))return;const v=PV.find(x=>x.k===k);
+  st.pack[k]--;player.hp=Math.min(pMax(),player.hp+v.heal);
+  if(v.buff)player.buff={m:v.buff[0],t:v.buff[1],n:v.buff[2]};
+  coin(v.n+': +'+v.heal+' health');hud();
+}
+$('qb').addEventListener('click',e=>{const b=e.target.closest('[data-use]');if(b){use(b.dataset.use);b.blur()}});
 function save(){if(!st)return;st.px=player.x;st.pz=player.z;try{localStorage.setItem('lss-save',JSON.stringify(st))}catch(e){}}
 
 // ---------- input ----------
 addEventListener('keydown',e=>{
   if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
   const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=true;
-  if(mode!=='play'){if(k==='Escape'&&mode==='menu')resume();return}
+  if(mode!=='play'){if(k==='Escape'&&(mode==='menu'||mode==='shop'))resume();return}
   if(k==='f'||k==='j')attack();
+  if(k==='e'&&nearMarket>=0)openShop(nearMarket);
+  if(k>='1'&&k<='5')use(PV[+k-1].k);
   if(k==='m')$('mm').classList.toggle('big');
   if(k==='Escape')menu();
   if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k))e.preventDefault();
@@ -358,6 +429,7 @@ pad.addEventListener('pointerup',padEnd);pad.addEventListener('pointercancel',pa
 $('tAtk').addEventListener('pointerdown',e=>{e.preventDefault();attack()});
 $('tRun').addEventListener('click',()=>{runToggle=!runToggle;$('tRun').classList.toggle('on',runToggle)});
 $('tMenu').addEventListener('click',()=>menu());
+$('tTrade').addEventListener('click',()=>{if(nearMarket>=0)openShop(nearMarket)});
 $('mm').addEventListener('click',()=>$('mm').classList.toggle('big'));
 
 function attack(){if(mode!=='play'||!player||player.atk>0||player.sail)return;player.atk=.38;player.hit=false}
@@ -380,18 +452,18 @@ function animate(o,dt,moving,speed){
 }
 
 // ---------- game logic ----------
-function hurtPlayer(d){player.hp-=d*(st.you==='S'?.65:1);player.hurtT=0;if(player.hp<=0)fall()}
+function hurtPlayer(d){player.hp-=d*(st.you==='S'?.65:1)*(1-SHD[st.gear.s].v);player.hurtT=0;if(player.hp<=0)fall()}
 function fall(){
   let best=null,bd=1e9;S.forEach((s,i)=>{if(st.owners[i]===st.you){const d=Math.hypot(s.x-player.x,s.z-player.z);if(d<bd){bd=d;best=s}}});
-  const s=best||S[F[st.you].home];player.x=s.x;player.z=s.z+(s.palR?s.palR-3:7);player.a=0;yaw=PI;player.hp=100;
+  const s=best||S[F[st.you].home];player.x=s.x;player.z=s.z+(s.palR?s.palR-3:7);player.a=0;yaw=PI;player.hp=pMax();player.buff=null;const lost=Math.floor(st.silver/4);st.silver-=lost;
   npcs.filter(n=>n.kind==='ally').forEach(n=>{n.dead=true;removeNpc(n)});npcs=npcs.filter(n=>!n.gone);
   st.followers=st.you==='A'?3:1;syncFollowers();hud();
-  toast('You fall in battle','You wake at '+s.name+' with a new warband.');
+  toast('You fall in battle','You wake at '+s.name+' with a new warband.'+(lost?' Looters took '+lost+' silver.':''));
 }
 function capture(i){
   const s=S[i],from=st.owners[i];st.owners[i]=st.you;st.gar[i]=0;s.spawned=false;s.prog=0;flags();
-  const add=(st.you==='A'?2:1)+(s.type==='C'?1:0);st.followers=Math.min(12,npcs.filter(n=>n.kind==='ally'&&!n.dead).length+add);syncFollowers();
-  toast(s.type==='C'?'The kingdom seat of '+s.name+' is yours':s.name+' is yours',(F[from].name)+' banners come down. '+add+' new '+(add===1?'warrior joins':'warriors join')+' your warband.');
+  const add=(st.you==='A'?2:1)+(s.type==='C'?1:0);st.silver+=PLUN[s.type];st.followers=Math.min(12,npcs.filter(n=>n.kind==='ally'&&!n.dead).length+add);syncFollowers();
+  toast(s.type==='C'?'The kingdom seat of '+s.name+' is yours':s.name+' is yours','You plunder '+PLUN[s.type]+' silver and '+add+' new '+(add===1?'warrior joins':'warriors join')+' your warband. Its market is open to you.');
   hud();save();
   if(st.owners.every(o=>o===st.you)&&!st.won){st.won=true;setTimeout(()=>{mode='menu';dialog('<h2>High King of the island</h2><p>Every village, town and kingdom flies the '+F[st.you].name+' banner. Your saga will be sung for a thousand years.</p><div class="btns"><button class="main" id="keep" type="button">Keep exploring</button><button id="ng" type="button">New saga</button></div>');$('keep').onclick=resume;$('ng').onclick=picker},1500)}
 }
@@ -434,9 +506,26 @@ function update(dt){
   player.boat.visible=player.sail;if(player.sail){player.boat.position.set(player.x,-.15+Math.sin(ptime*2)*.08,player.z);player.boat.rotation.y=player.a;player.boat.rotation.z=Math.sin(ptime*1.3)*.04}
   player.m.g.visible=true;
   if(player.atk>0){player.atk-=dt;if(!player.hit&&player.atk<.2){player.hit=true;
-    for(const n of npcs){if(!hostile(n))continue;const dx=n.x-player.x,dz=n.z-player.z,d=Math.hypot(dx,dz);if(d>2.9)continue;if((dx*Math.sin(player.a)+dz*Math.cos(player.a))/(d||1)<.15&&d>1)continue;
-      n.hp-=34*(st.you==='V'?1.25:1);n.x+=dx/(d||1)*.8;n.z+=dz/(d||1)*.8;n.flash=.15;if(n.hp<=0)kill(n)}}}
-  player.hurtT+=dt;if(player.hurtT>4)player.hp=Math.min(100,player.hp+dt*8);
+    for(const n of npcs){if(!hostile(n))continue;const dx=n.x-player.x,dz=n.z-player.z,d=Math.hypot(dx,dz);if(d>WP[st.gear.w].r)continue;if((dx*Math.sin(player.a)+dz*Math.cos(player.a))/(d||1)<.15&&d>1)continue;
+      n.hp-=34*WP[st.gear.w].d*(st.you==='V'?1.25:1)*(player.buff&&player.buff.t>0?1+player.buff.m:1);n.x+=dx/(d||1)*.8;n.z+=dz/(d||1)*.8;n.flash=.15;if(n.hp<=0)kill(n)}}}
+  player.hurtT+=dt;if(player.hurtT>4)player.hp=Math.min(pMax(),player.hp+dt*4);
+  $('hpb').style.width=Math.max(0,player.hp/pMax()*100)+'%';
+  if(player.buff){player.buff.t-=dt;$('buff').textContent=player.buff.t>0?player.buff.n+': '+Math.ceil(player.buff.t)+'s':'';if(player.buff.t<=0)player.buff=null}
+  if(feastT>0)feastT-=dt;
+  if(coinT>0){coinT-=dt;if(coinT<=0)$('coin').style.opacity=0}
+  // tribute and wages
+  st.tribIn-=dt;
+  if(st.tribIn<=0){st.tribIn=45;
+    const inc=S.reduce((a,s,i)=>a+(st.owners[i]===st.you?TRIB[s.type]:0),0),al=npcs.filter(n=>n.kind==='ally'&&!n.dead),wages=al.length;
+    st.silver+=inc;const paid=Math.min(wages,st.silver);st.silver-=paid;
+    const unpaid=wages-paid;
+    if(unpaid>0){al.slice(0,unpaid).forEach(n=>{removeNpc(n);n.dead=true});npcs=npcs.filter(n=>!n.gone);st.followers=Math.max(0,st.followers-unpaid);
+      toast(unpaid===1?'A follower leaves your warband':unpaid+' followers leave your warband','You could not pay their wages. Hold more land or carry more silver.')}
+    coin('Tribute +'+inc+', wages −'+paid);hud();save()}
+  // nearest market you own
+  nearMarket=-1;if(!player.sail)S.forEach((s,i)=>{if(st.owners[i]===st.you&&Math.hypot(s.mx-player.x,s.mz+1.2-player.z)<4.5)nearMarket=i});
+  $('prompt').style.display=nearMarket>=0?'block':'none';$('tTrade').classList.toggle('hide',nearMarket<0);
+  if(nearMarket>=0)$('prompt').textContent=document.body.classList.contains('touch')?'Tap Trade to visit the '+S[nearMarket].name+' market':'Press E to trade at the '+S[nearMarket].name+' market';
   animate(player,dt,moving&&!player.sail,run?1.6*5:5);
   if(player.sail){player.m.lL.rotation.x=player.m.lR.rotation.x=0}
   // settlements: spawn / despawn / regen / capture
@@ -483,7 +572,7 @@ function update(dt){
     n.y=Math.max(getH(n.x,n.z),-.4);
     n.cd-=dt;
     if(tgt&&d<2&&n.cd<=0&&n.atk<=0){n.atk=.38;n.hit=false;n.cd=1.1+Math.random()*.5}
-    if(n.atk>0){n.atk-=dt;if(!n.hit&&n.atk<.2){n.hit=true;if(tgt&&Math.hypot(tgt.x-n.x,tgt.z-n.z)<2.5){if(tgt===player)hurtPlayer(n.kind==='ally'?0:9);else{tgt.hp-=n.kind==='ally'?22:9;if(tgt.hp<=0)kill(tgt)}}}}
+    if(n.atk>0){n.atk-=dt;if(!n.hit&&n.atk<.2){n.hit=true;if(tgt&&Math.hypot(tgt.x-n.x,tgt.z-n.z)<2.5){if(tgt===player)hurtPlayer(n.kind==='ally'?0:9);else{tgt.hp-=n.kind==='ally'?(feastT>0?31:22):9;if(tgt.hp<=0)kill(tgt)}}}}
     if(n.kind==='ally'&&n.hp<n.max)n.hp=Math.min(n.max,n.hp+dt*2);
     animate(n,dt,spd>.5,spd*.8);
   }
@@ -502,7 +591,7 @@ function update(dt){
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0}
   saveT+=dt;if(saveT>8){saveT=0;save()}
 }
-function kill(n){if(n.dead)return;n.dead=true;n.deadT=0;if(n.kind==='ally'){st.followers=Math.max(0,st.followers-1);hud()}}
+function kill(n){if(n.dead)return;n.dead=true;n.deadT=0;if(n.kind!=='ally')earn((n.kind==='raid'?4:2)+(Math.random()*4|0),'loot');if(n.kind==='ally'){st.followers=Math.max(0,st.followers-1);hud()}}
 
 // ---------- camera, labels, minimap ----------
 const labs=S.map(s=>{const d=document.createElement('div');d.className='lab';const b=document.createElement('div');b.textContent=s.name;const sm=document.createElement('small');d.append(b,sm);$('labels').appendChild(d);return{d,sm}});
@@ -534,8 +623,50 @@ function minimap(){
   if(player){mx.save();mx.translate(px(player.x),pz(player.z));mx.rotate(-player.a+PI);mx.fillStyle='#fff';mx.strokeStyle='#13232c';mx.lineWidth=2*k;mx.beginPath();mx.moveTo(0,-11*k);mx.lineTo(7*k,8*k);mx.lineTo(-7*k,8*k);mx.closePath();mx.fill();mx.stroke();mx.restore()}
 }
 
+// ---------- market ----------
+function card(name,desc,price,label,attrs,ok){return '<div class="good"><h4>'+name+'</h4><p>'+desc+'</p><div class="buy"><span class="price">'+(price===''?'':price+' silver')+'</span><button type="button" '+attrs+(ok?'':' disabled')+'>'+label+'</button></div></div>'}
+function gearCard(kind,key,item,tier){
+  const cur=st.gear[kind]===key,avail=item.at<=tier,afford=st.silver>=item.p;
+  let desc=item.t+' ';
+  if(kind==='w')desc+='Damage ×'+item.d+', reach '+item.r+'.';else if(kind==='s')desc+='Blocks '+Math.round(item.v*100)+'% of damage.';else desc+='+'+item.hp+' health.';
+  const label=cur?'Equipped':!avail?'Sold in '+TNAME[item.at]:afford?'Buy':'Need '+(item.p-st.silver)+' more';
+  return card(item.n,desc,item.p,label,'data-gear="'+kind+'" data-key="'+key+'"',!cur&&avail&&afford);
+}
+function renderShop(){
+  const s=S[shopAt],tier=TIER[s.type];let h='';
+  if(shopTab==='arms'){
+    h+=WORDER.filter(k=>WP[k].p>0).map(k=>gearCard('w',k,WP[k],tier)).join('');
+    h+=SHD.map((v,i)=>i?gearCard('s',i,v,tier):'').join('');
+    h+=HLM.map((v,i)=>i?gearCard('h',i,v,tier):'').join('');
+    h+=ARM.map((v,i)=>i?gearCard('a',i,v,tier):'').join('');
+  }else if(shopTab==='food'){
+    h+=PV.map(v=>{const n=st.pack[v.k]||0,avail=v.at<=tier,full=n>=PACKMAX;return card(v.n,v.t+' In your pack: '+n+'.',v.p,!avail?'Sold in '+TNAME[v.at]:full?'Pack full':st.silver<v.p?'Need '+(v.p-st.silver)+' more':'Buy one','data-food="'+v.k+'"',avail&&!full&&st.silver>=v.p)}).join('');
+  }else{
+    const f=npcs.filter(n=>n.kind==='ally'&&!n.dead).length,hp=hirePrice(),fp=feastPrice();
+    h+=card('Hire a warrior','A sworn follower joins your warband and fights at your side. Each follower takes 1 silver in wages at every tribute. You lead '+f+' of 12.',hp,f>=12?'Warband full':st.silver<hp?'Need '+(hp-st.silver)+' more':'Hire','data-hire="1"',f<12&&st.silver>=hp);
+    h+=card('Feast for the warband','Meat and mead for every follower: they heal fully and hit 40% harder for 90 seconds.'+(tier<1?' Only towns and kingdom seats can host a feast.':''),fp,tier<1?'Sold in towns':!f?'No followers':st.silver<fp?'Need '+(fp-st.silver)+' more':'Hold the feast','data-feast="1"',tier>=1&&f>0&&st.silver>=fp);
+    h+=card('Your purse','Tribute every 45 seconds: villages pay 4, towns 10, kingdoms 20. You also take loot from fallen enemies and plunder from captured settlements.','','Wages due: '+f,'data-none="1"',false);
+  }
+  const eq=WP[st.gear.w].n+', '+SHD[st.gear.s].n.toLowerCase()+', '+HLM[st.gear.h].n.toLowerCase()+', '+ARM[st.gear.a].n.toLowerCase();
+  $('dlg').innerHTML='<div class="shophead"><h2>'+s.name+' market</h2><div class="purse"><b>'+st.silver+'</b> silver</div></div><p class="small">You carry: '+eq+'.</p>'+
+    '<div class="tabs">'+[['arms','Arms and armour'],['food','Food and drink'],['band','Warband']].map(([k,l])=>'<button type="button" data-tab="'+k+'" class="'+(shopTab===k?'on':'')+'">'+l+'</button>').join('')+'</div>'+
+    '<div class="goods">'+h+'</div><div class="btns"><button class="main" type="button" data-leave="1">Leave market</button></div>';
+}
+function openShop(i){if(mode!=='play')return;shopAt=i;mode='shop';$('dlg').classList.add('shop');renderShop();$('ov').classList.remove('hidden')}
+$('dlg').addEventListener('click',e=>{
+  if(mode!=='shop')return;const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.leave){resume();return}
+  if(b.dataset.tab){shopTab=b.dataset.tab;renderShop();return}
+  if(b.dataset.gear){const k=b.dataset.gear,key=k==='w'?b.dataset.key:+b.dataset.key,item=k==='w'?WP[key]:k==='s'?SHD[key]:k==='h'?HLM[key]:ARM[key];
+    if(st.silver<item.p)return;st.silver-=item.p;st.gear[k]=key;regear();if(k==='a'||k==='h')player.hp=Math.min(pMax(),player.hp+item.hp);coin('Bought: '+item.n)}
+  if(b.dataset.food){const v=PV.find(x=>x.k===b.dataset.food);if(st.silver<v.p)return;st.silver-=v.p;st.pack[v.k]=(st.pack[v.k]||0)+1}
+  if(b.dataset.hire){const p=hirePrice();if(st.silver<p)return;st.silver-=p;st.followers=npcs.filter(n=>n.kind==='ally'&&!n.dead).length+1;syncFollowers();coin('A warrior swears an oath to you')}
+  if(b.dataset.feast){const p=feastPrice();if(st.silver<p)return;st.silver-=p;feastT=90;npcs.forEach(n=>{if(n.kind==='ally'&&!n.dead)n.hp=n.max});coin('The warband feasts')}
+  hud();renderShop();save();
+});
+
 // ---------- menus ----------
-function dialog(h){$('dlg').innerHTML=h;$('ov').classList.remove('hidden')}
+function dialog(h){$('dlg').classList.remove('shop');$('dlg').innerHTML=h;$('ov').classList.remove('hidden')}
 function picker(){
   mode='pick';let saved=null;try{saved=JSON.parse(localStorage.getItem('lss-save')||'null')}catch(e){}
   if(saved&&(!saved.owners||saved.owners.length!==S.length))saved=null;
@@ -547,12 +678,12 @@ function picker(){
 }
 function begin(s){
   npcs.forEach(removeNpc);npcs=[];S.forEach(x=>{x.spawned=false;x.prog=0});
-  st=s;st.raid=null;makePlayer();flags();syncFollowers();hud();
+  st=s;st.raid=null;if(st.silver==null){st.silver=30;st.gear={w:st.you==='V'?'hand':'seax',s:0,a:0,h:0};st.pack={bread:2,ale:1};st.tribIn=45}feastT=0;makePlayer();flags();syncFollowers();hud();
   player.a=0;yaw=PI;mode='play';$('ov').classList.add('hidden');
   toast('The saga begins at '+S[F[st.you].home].name,'Find a banner that is not yours and take it.');save();
 }
 function menu(){if(mode!=='play')return;mode='menu';dialog('<h2>Paused</h2><p>'+F[st.you].perk+'</p><div class="btns"><button class="main" id="rs" type="button">Resume</button><button id="ng" type="button">New saga</button></div>');$('rs').onclick=resume;$('ng').onclick=()=>{save();picker()}}
-function resume(){mode='play';$('ov').classList.add('hidden')}
+function resume(){mode='play';$('ov').classList.add('hidden');$('dlg').classList.remove('shop')}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)menu()});
 
 // ---------- loop ----------
