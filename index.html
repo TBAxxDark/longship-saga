@@ -1227,8 +1227,9 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const nickOK=t=>String(t==null?'':t).replace(/[^A-Za-z0-9 _.'-]/g,'').trim().slice(0,16);
 const srvOK=t=>String(t==null?'':t).toLowerCase().replace(/[^a-z0-9-]/g,'-').replace(/^-+|-+$/g,'').slice(0,20);
 let myNick=nickOK(localStorage.getItem('lss-nick'))||('Player'+(1000+Math.random()*9000|0));
-(async()=>{try{const r=await window.claude?.use?.('room');if(!r)return;room=r;
-  room.onPeers(()=>{lobbyScan();if(mode==='pick')renderServers()},()=>{});room.presence({lob:{s:null}}).catch(()=>{});if(mode==='pick')renderOnline()}catch(e){}})();
+let roomNo=false;setTimeout(()=>{if(!room){roomNo=true;if(mode==='pick')renderOnline()}},2500);
+(async()=>{try{const r=await window.claude?.use?.('room');if(!r){roomNo=true;if(mode==='pick')renderOnline();return}room=r;
+  room.onPeers(()=>{lobbyScan();if(mode==='pick')renderServers()},()=>{});room.presence({lob:{s:null}}).catch(()=>{});if(mode==='pick')renderOnline()}catch(e){roomNo=true;if(mode==='pick')renderOnline()}})();
 function lobbyScan(){servers.clear();for(const p of room.peers()){const v=p.presence&&p.presence.lob&&p.presence.lob.s;if(typeof v==='string'&&v===srvOK(v)&&v)servers.set(v,(servers.get(v)||0)+1)}}
 const num=(v,lo,hi,d)=>typeof v==='number'&&Number.isFinite(v)?Math.max(lo,Math.min(hi,v)):d;
 const ghostList=()=>{const a=[];for(const g of ghosts.values())if(!g.sail&&!g.down)a.push(g);return a};
@@ -1365,7 +1366,7 @@ function glabels(){
 }
 function renderOnline(){
   const el=$('onl');if(!el)return;
-  if(!room){el.innerHTML='';return}
+  if(!room){el.innerHTML=roomNo?'<p class="small" style="margin:0 0 12px;padding:8px 10px;border:1px solid var(--edge);border-radius:10px">Online play is not available here, so this game is offline. To play together, the game\'s owner must invite you by name from the Share menu, and you must open that invite while signed in to Claude.</p>':'';return}
   el.innerHTML='<div class="opts"><div><span>Play</span><div class="seg" data-o="on"><button type="button" data-v="0"'+(onlineSet.on?'':' class="on"')+'>Offline</button><button type="button" data-v="1"'+(onlineSet.on?' class="on"':'')+'>Online with friends</button></div></div>'+
     (onlineSet.on?'<div><span>Your name</span><input id="nickIn" class="txt" maxlength="16" autocomplete="off"></div><div><span>Server</span><input id="srvIn" class="txt" maxlength="20" autocomplete="off"></div>':'')+'</div>'+
     (onlineSet.on?'<div id="srvs" class="srvs"></div><p class="small" style="margin:8px 0 0">Friends who open this game and join the same server share one world. Pick your people to join. Players of the same people are a team.</p>':'');
