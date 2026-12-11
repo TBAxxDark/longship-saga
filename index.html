@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Longship Saga</title>
-<meta name="claude:search" content="An open-world third-person action game set on a large low-poly island shaped like early medieval Britain, with smaller islands around it to sail to. Play as an Angle, a Saxon or a Viking warrior, walk or sail anywhere, fight the garrisons of villages, towns and kingdom halls, and hold the ground to capture them while rival peoples raid your lands. Earn silver from tribute, loot and plunder, then spend it at settlement markets on weapons, shields, armour, food, ale and mead, hired warriors and feasts. Merchant caravans with pack mules travel the roads: escort them for pay and fight off outlaw ambushes, or rob them for their cargo at the cost of infamy. Allied and rival war-leaders with their own warbands roam the island: they conquer, raid, return after defeat and follow you on command, with a notice-board scoreboard of captures, kills and deaths. Play online with friends: join the same server to share one world, team up with players of your people and fight the others. Soldier ranks: followers start as militia and gain experience from kills and battles won, rising to spearman, warrior, veteran and huscarl with better arms. Diplomacy: make peace, forge alliances and declare war on every other people and kingdom, receive envoys and send gifts, while the other peoples make and break their own wars, truces and alliances. Farmers and fishers work the fields and shores: talk to them for news, scouting on weakly held settlements and cheap bread, ale and herring. Patrols of every people walk the roads between settlements, and rival war bands march or sail to raid and conquer. A 3D conquest adventure with a growing warband, a minimap and banners that change colour as you take over the island.">
+<meta name="claude:search" content="An open-world third-person action game set on a large low-poly island shaped like early medieval Britain, with smaller islands around it to sail to. Play as an Angle, a Saxon or a Viking warrior, walk or sail anywhere, fight the garrisons of villages, towns and kingdom halls, and hold the ground to capture them while rival peoples raid your lands. Earn silver from tribute, loot and plunder, then spend it at settlement markets on weapons, shields, armour, food, ale and mead, hired warriors and feasts. Merchant caravans with pack mules travel the roads: escort them for pay and fight off outlaw ambushes, or rob them for their cargo at the cost of infamy. Allied and rival war-leaders with their own warbands roam the island: they conquer, raid, return after defeat and follow you on command, with a notice-board scoreboard of captures, kills and deaths. Play online with friends: join the same server to share one world, team up with players of your people and fight the others. Soldier ranks: followers start as militia and gain experience from kills and battles won, rising to spearman, warrior, veteran and huscarl with better arms. Archers shoot arrows from range and rise from hunter to master archer. Diplomacy: make peace, forge alliances and declare war on every other people and kingdom, receive envoys and send gifts, while the other peoples make and break their own wars, truces and alliances. Farmers and fishers work the fields and shores: talk to them for news, scouting on weakly held settlements and cheap bread, ale and herring. Patrols of every people walk the roads between settlements, and rival war bands march or sail to raid and conquer. A 3D conquest adventure with a growing warband, a minimap and banners that change colour as you take over the island.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -499,7 +499,13 @@ function warrior(fac,axe,gear){
   if(ga===1)mesh(box(.72,.66,.44),mat('#7a5534'),0,1.3,0,g);
   if(ga===2){mesh(box(.72,.86,.44),mat('#8c949a'),0,1.2,0,g);mesh(box(.24,.3,.24),mat('#8c949a'),.43,1.5,0,g);mesh(box(.24,.3,.24),mat('#8c949a'),-.43,1.5,0,g)}
   mesh(G.arm,mat(col),0,-.3,0,aL);mesh(G.arm,mat(col),0,-.3,0,aR);
-  if(!mer&&!civ){
+  if(!mer&&!civ&&gw==='bow'){
+    const bw=mesh(new T.TorusGeometry(.62,.028,4,12,PI*.85),mat('#6b4a2c'),0,-.62,.12,aL);bw.rotation.set(0,PI/2,PI/2+PI*.075);
+    const str=mesh(box(.012,1.08,.012),mat('#e8e0c8'),0,-.62,-.06,aL);str.rotation.x=0;
+    const qv=mesh(box(.2,.62,.2),mat('#5a4026'),.2,1.38,-.27,g);qv.rotation.z=.35;
+    for(let k=0;k<3;k++)mesh(box(.05,.16,.05),mat(k===1?'#efe2c0':'#b8382c'),.31+k*.04-.04,1.76,-.27+(k-1)*.05,g);
+  }
+  if(!mer&&!civ&&gw!=='bow'){
   const sh=mesh(G.shield,mat(col),-.08,-.42,.2,aL);sh.rotation.x=PI/2;
   const bs=mesh(G.boss,mat('#9aa0a4'),-.08,-.42,.25,aL);if(gs>=2)bs.scale.setScalar(1.5);
   if(gs>=1){const rim=mesh(new T.CylinderGeometry(.5,.5,.05,14),mat(gs>=3?'#d8c9a0':'#4a3424'),-.08,-.42,.17,aL);rim.rotation.x=PI/2}
@@ -632,11 +638,11 @@ let bandNote=null;
 function openBand(){
   if(mode!=='play'&&mode!=='menu')return;mode='menu';
   const men=st.men.slice().sort((a,b)=>b.xp-a.xp);
-  const row=m=>{const nx=RANK[m.r+1],pct=nx?Math.min(100,Math.round((m.xp-RANK[m.r].xp)/(nx.xp-RANK[m.r].xp)*100)):100,n=npcs.find(q=>q.sold===m&&!q.dead),rd=readyFor(m),c=upCost(m);
-    return '<div class="row" style="--c:'+F[st.you].col+'"><div class="hd"><b>'+esc(m.nm)+'</b><span class="tag ally">'+RANK[m.r].n+'</span><span class="mood">'+m.k+(m.k===1?' kill':' kills')+', '+m.xp+' experience'+(n?', health '+Math.round(n.hp)+' of '+n.max:'')+'</span></div><div class="xpb"><i style="width:'+pct+'%"></i></div><div class="mood">'+(!nx?'The highest rank.':rd?'Ready to become '+nx.n+'. The arms cost '+nx.c+' silver; '+esc(m.nm)+' has saved '+(m.p||0)+'.':(nx.xp-m.xp)+' more experience to '+nx.n+'. Arms cost '+nx.c+' silver; savings '+(m.p||0)+'.')+'</div>'+(rd?'<div class="acts"><button type="button" data-up="'+st.men.indexOf(m)+'"'+(st.silver<c?' disabled':'')+'>'+(c?'Pay '+c+' silver for the arms':'Rank up')+'</button></div>':'')+(bandNote&&bandNote.m===m?'<div class="note">'+esc(bandNote.t)+'</div>':'')+'</div>'};
-  dialog('<h2>Your warband</h2><p class="small" style="margin-bottom:8px">'+men.length+' of 12 followers. You have '+st.silver+' silver.<span class="dipi"> Each kill earns the follower 10 experience. Every battle won earns all who fought 5 to 20, and taking a settlement earns everyone 10. Ranks: '+RANK.map(r=>r.n+' ('+r.xp+')').join(', ')+'. Higher ranks have better arms, more health and hit harder, but the new arms must be bought: '+RANK.slice(1).map(r=>r.n+' '+r.c).join(', ')+' silver. Soldiers save their wages, a share of plunder and a bounty for each kill, and buy their own arms once they can afford them. You can pay the rest yourself. Fallen followers are lost for good.</span></p><div class="dip">'+(men.length?men.map(row).join(''):'<div class="row"><div class="mood">You have no followers. Hire militia at a market or take a settlement.</div></div>')+'</div><div class="btns"><button class="main" id="bandX" type="button">Back to the game</button></div>');
+  const row=m=>{const RK=RT(m),nx=RK[m.r+1],pct=nx?Math.min(100,Math.round((m.xp-RK[m.r].xp)/(nx.xp-RK[m.r].xp)*100)):100,n=npcs.find(q=>q.sold===m&&!q.dead),rd=readyFor(m),c=upCost(m);
+    return '<div class="row" style="--c:'+F[st.you].col+'"><div class="hd"><b>'+esc(m.nm)+'</b><span class="tag ally">'+RK[m.r].n+'</span><span class="tag peace">'+(m.cls==='bow'?'Archer line':'Foot')+'</span><span class="mood">'+m.k+(m.k===1?' kill':' kills')+', '+m.xp+' experience'+(n?', health '+Math.round(n.hp)+' of '+n.max:'')+'</span></div><div class="xpb"><i style="width:'+pct+'%"></i></div><div class="mood">'+(!nx?'The highest rank.':rd?'Ready to become '+nx.n+'. The arms cost '+nx.c+' silver; '+esc(m.nm)+' has saved '+(m.p||0)+'.':(nx.xp-m.xp)+' more experience to '+nx.n+'. Arms cost '+nx.c+' silver; savings '+(m.p||0)+'.')+'</div>'+(rd?'<div class="acts"><button type="button" data-up="'+st.men.indexOf(m)+'"'+(st.silver<c?' disabled':'')+'>'+(c?'Pay '+c+' silver for the arms':'Rank up')+'</button></div>':'')+(bandNote&&bandNote.m===m?'<div class="note">'+esc(bandNote.t)+'</div>':'')+'</div>'};
+  dialog('<h2>Your warband</h2><p class="small" style="margin-bottom:8px">'+men.length+' of 12 followers. You have '+st.silver+' silver.<span class="dipi"> Each kill earns the follower 10 experience. Every battle won earns all who fought 5 to 20, and taking a settlement earns everyone 10. Foot ranks: '+RANK.map(r=>r.n+' ('+r.xp+')').join(', ')+'. Archer ranks: '+BRANK.map(r=>r.n+' ('+r.xp+')').join(', ')+'. Higher ranks have better arms, more health and hit harder, but the new arms must be bought: '+RANK.slice(1).map((r,i)=>r.n+' or '+BRANK[i+1].n+' '+r.c).join(', ')+' silver. Soldiers save their wages, a share of plunder and a bounty for each kill, and buy their own arms once they can afford them. You can pay the rest yourself. Fallen followers are lost for good.</span></p><div class="dip">'+(men.length?men.map(row).join(''):'<div class="row"><div class="mood">You have no followers. Hire militia at a market or take a settlement.</div></div>')+'</div><div class="btns"><button class="main" id="bandX" type="button">Back to the game</button></div>');
   $('bandX').onclick=()=>{bandNote=null;resume()};
-  $('dlg').querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const m=st.men[+b.dataset.up];const r0=m.r;if(payUp(m))bandNote={m,t:m.nm+' rises from '+RANK[r0].n+' to '+RANK[m.r].n+'.'};openBand()});
+  $('dlg').querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const m=st.men[+b.dataset.up];const r0=m.r;if(payUp(m))bandNote={m,t:m.nm+' rises from '+RT(m)[r0].n+' to '+RT(m)[m.r].n+'.'};openBand()});
 }
 function openDip(fk,note){
   if(net||(mode!=='play'&&mode!=='menu'))return;mode='menu';
@@ -717,33 +723,57 @@ const RANK=[
   {n:'Warrior',xp:80,c:35,hp:80,d:25,e:10,pd:9,g:()=>({w:'sword',s:1,a:1,h:1}),t:'Sword, iron helm and leather.'},
   {n:'Veteran',xp:160,c:70,hp:100,d:30,e:12,pd:11,g:()=>({w:'sword',s:2,a:2,h:1}),t:'Mail byrnie and an iron-bossed shield.'},
   {n:'Huscarl',xp:280,c:120,hp:125,d:36,e:14,pd:13,g:()=>({w:'dane',s:3,a:2,h:1}),t:'Dane axe, mail and the best shield. The elite.'}];
+const BRANK=[
+  {n:'Hunter',c:0,xp:0,hp:40,d:14,e:7,pd:6,rng:16,cd:2.2,g:()=>({w:'bow',s:0,a:0,h:0}),t:'A hunting bow and a hood.'},
+  {n:'Archer',c:15,xp:30,hp:48,d:17,e:8,pd:7,rng:18,cd:2.0,g:()=>({w:'bow',s:0,a:0,h:0}),t:'A stronger bow and a full quiver.'},
+  {n:'Bowman',c:35,xp:80,hp:58,d:20,e:9,pd:8,rng:20,cd:1.8,g:()=>({w:'bow',s:0,a:1,h:0}),t:'War bow and a leather jerkin.'},
+  {n:'Marksman',c:70,xp:160,hp:68,d:24,e:11,pd:9,rng:22,cd:1.6,g:()=>({w:'bow',s:0,a:1,h:1}),t:'Iron helm, long reach and a steady eye.'},
+  {n:'Master Archer',c:120,xp:280,hp:80,d:29,e:13,pd:11,rng:24,cd:1.4,g:()=>({w:'bow',s:0,a:2,h:1}),t:'Mail, the finest bow and the longest reach.'}];
+const RT=m=>m&&m.cls==='bow'?BRANK:RANK,NRT=n=>n.bow?BRANK:RANK;
 const MEN={E:['Osric','Wulfstan','Aelfric','Beorn','Cynric','Eadwig','Godric','Hereward','Leofwine','Ordgar','Sigeric','Wynstan','Aldhelm','Ceolwulf','Dunstan','Ealhmund','Tidfrith','Wigmund'],V:['Asbjorn','Gunnar','Hakon','Kari','Ottar','Snorri','Thrand','Ulfar','Vemund','Einar','Grim','Hallvard','Sven','Toki','Arnulf','Bersi','Eyvind','Floki']};
-function newMan(r){const pool=MEN[st.you==='V'?'V':'E'],used=new Set((st.men||[]).map(m=>m.nm)),free=pool.filter(x=>!used.has(x)),nm=(free.length?free:pool)[Math.random()*(free.length||pool.length)|0];return{nm,r:r||0,xp:RANK[r||0].xp,k:0,p:0}}
+function newMan(r,cls){const pool=MEN[st&&st.you==='V'?'V':'E'],used=new Set((st.men||[]).map(m=>m.nm)),free=pool.filter(x=>!used.has(x)),nm=(free.length?free:pool)[Math.random()*(free.length||pool.length)|0];return{nm,r:r||0,xp:(cls==='bow'?BRANK:RANK)[r||0].xp,k:0,p:0,cls:cls||'foot'}}
 function enemyRank(fac,kind,home){const q=Math.random();if(fac==='O')return q<.6?0:1;
   if(kind==='def'){const t=S[home].type;return t==='V'?(q<.6?0:1):t==='T'?(q<.5?1:2):(q<.6?2:3)}
   return 1+(q<.45?1:0)+(q<.12?1:0)}
-function setRank(n,r){n.rank=r;n.hp=n.max=RANK[r].hp}
+function setRank(n,r){n.rank=r;n.hp=n.max=NRT(n)[r].hp}
 function spawnNpc(fac,kind,home,x,z,gear){
-  [x,z]=snap(x,z);let rk=-1;if(!gear&&(kind==='def'||kind==='band')){rk=enemyRank(fac,kind,home);gear=RANK[rk].g(fac==='V')}
+  [x,z]=snap(x,z);let rk=-1,bow=false;if(!gear&&(kind==='def'||kind==='band')){rk=enemyRank(fac,kind,home);bow=fac!=='O'&&Math.random()<(kind==='def'&&S[home].type!=='V'?.3:.18);if(bow)rk=Math.min(rk,3);gear=(bow?BRANK:RANK)[rk].g(fac==='V')}
   const n={m:warrior(fac,fac==='V',gear),fac,kind,home,x,z,y:getH(x,z),a:Math.random()*6,hp:kind==='def'&&S[home].type==='C'?80:60,cd:Math.random(),atk:0,hit:false,phase:0,dead:false,deadT:0,wx:x,wz:z,wt:0};
-  n.max=n.hp;if(rk>=0)setRank(n,rk);n.m.g.position.set(x,n.y,z);npcs.push(n);return n;
+  n.max=n.hp;n.bow=bow;if(rk>=0)setRank(n,rk);n.m.g.position.set(x,n.y,z);npcs.push(n);return n;
 }
 function removeNpc(n){scene.remove(n.m.g);n.gone=true}
+// arrows in flight
+let arrows=[];const AG=new T.BoxGeometry(.04,.04,.85);
+function shoot(n,t){
+  const R=NRT(n)[n.rank],sx=n.x,sy=n.y+1.6,sz=n.z,hit=Math.random()<.85;let ex=t.x,ez=t.z;const ey=(t.y||getH(t.x,t.z))+1.2;
+  if(!hit){const a=Math.random()*6;ex+=Math.cos(a)*2.2;ez+=Math.sin(a)*2.2}
+  const dist=Math.hypot(ex-sx,ez-sz),m=new T.Mesh(AG,mat('#d8c9a0'));scene.add(m);n.draw=.35;
+  arrows.push({m,sx,sy,sz,ex,ey,ez,T:Math.max(.2,dist/30),t:0,arc:dist*.07,hit,tgt:t,by:n,dmg:t===player?R.pd:n.kind==='ally'?R.d*(feastT>0?1.4:1):R.e});
+}
+function arrowsTick(dt){
+  for(const a of arrows){a.t+=dt;const p=Math.min(1,a.t/a.T),q=Math.min(1,p+.05),pos=k=>[a.sx+(a.ex-a.sx)*k,a.sy+(a.ey-a.sy)*k+Math.sin(k*PI)*a.arc,a.sz+(a.ez-a.sz)*k];
+    const[x,y,z]=pos(p),[x2,y2,z2]=pos(q);a.m.position.set(x,y,z);a.m.lookAt(x2,y2,z2);
+    if(p<1)continue;a.done=true;scene.remove(a.m);const t=a.tgt;if(!a.hit||t.dead||Math.hypot(t.x-a.ex,t.z-a.ez)>2.5)continue;
+    if(t===player){if(!player.sail){lastHit=a.by;hurtPlayer(a.dmg)}continue}
+    if(t.ghost)continue;t.hp-=a.dmg;t.flash=.15;
+    if(t.hp<=0){const s=a.by.sold;if(s&&!a.by.dead){s.k++;s.p=(s.p||0)+2;gainXp([s],10)}kill(t)}}
+  arrows=arrows.filter(a=>!a.done);
+}
 function syncFollowers(){
   if(st.men==='new'){st.men=[];for(let k=0;k<(st.followers||0);k++)st.men.push(newMan(0))}
   if(!Array.isArray(st.men)){st.men=[];for(let k=0;k<(st.followers||0);k++)st.men.push(newMan(2))}
   st.men=st.men.slice(0,12);st.followers=st.men.length;
-  for(const m of st.men){if(npcs.some(n=>n.sold===m&&!n.dead))continue;const a=Math.random()*6,n=spawnNpc(st.you,'ally',-1,player.x+Math.cos(a)*3,player.z+Math.sin(a)*3,RANK[m.r].g(st.you==='V'));setRank(n,m.r);n.sold=m}
+  for(const m of st.men){if(npcs.some(n=>n.sold===m&&!n.dead))continue;const a=Math.random()*6,n=spawnNpc(st.you,'ally',-1,player.x+Math.cos(a)*3,player.z+Math.sin(a)*3,RT(m)[m.r].g(st.you==='V'));n.bow=m.cls==='bow';setRank(n,m.r);n.sold=m}
 }
-function addMen(k,r){for(let i=0;i<k&&st.men.length<12;i++)st.men.push(newMan(r));syncFollowers()}
+function addMen(k,r,cls){for(let i=0;i<k&&st.men.length<12;i++)st.men.push(newMan(r,cls));syncFollowers();if(player)hud()}
 // experience makes a soldier ready for the next rank; the new arms cost silver,
 // paid from the soldier's own savings (wages and plunder) or topped up by you
-const readyFor=m=>m.r<RANK.length-1&&m.xp>=RANK[m.r+1].xp;
-const upCost=m=>readyFor(m)?Math.max(0,RANK[m.r+1].c-(m.p||0)):0;
-function promote(m){m.r++;const n=npcs.find(q=>q.sold===m&&!q.dead);if(!n)return;const g=n.m.g,fr=n.hp/n.max;scene.remove(g);n.m=warrior(st.you,st.you==='V',RANK[m.r].g(st.you==='V'));n.m.g.position.copy(g.position);n.m.g.rotation.y=g.rotation.y;n.rank=m.r;n.max=RANK[m.r].hp;n.hp=Math.max(n.hp,n.max*fr)}
+const readyFor=m=>m.r<RT(m).length-1&&m.xp>=RT(m)[m.r+1].xp;
+const upCost=m=>readyFor(m)?Math.max(0,RT(m)[m.r+1].c-(m.p||0)):0;
+function promote(m){m.r++;const n=npcs.find(q=>q.sold===m&&!q.dead);if(!n)return;const g=n.m.g,fr=n.hp/n.max;scene.remove(g);n.m=warrior(st.you,st.you==='V',RT(m)[m.r].g(st.you==='V'));n.m.g.position.copy(g.position);n.m.g.rotation.y=g.rotation.y;n.rank=m.r;n.max=RT(m)[m.r].hp;n.hp=Math.max(n.hp,n.max*fr)}
 function selfBuy(list){const up=[];
-  for(const m of list){while(readyFor(m)&&(m.p||0)>=RANK[m.r+1].c){m.p-=RANK[m.r+1].c;promote(m);up.push(m)}}
-  if(!up.length)return;const t=up.length===1?up[0].nm+' rises to '+RANK[up[0].r].n:up.map(m=>m.nm).join(', ')+' rise in rank';
+  for(const m of list){while(readyFor(m)&&(m.p||0)>=RT(m)[m.r+1].c){m.p-=RT(m)[m.r+1].c;promote(m);up.push(m)}}
+  if(!up.length)return;const t=up.length===1?up[0].nm+' rises to '+RT(up[0])[up[0].r].n:up.map(m=>m.nm).join(', ')+' rise in rank';
   if(toastT>3.5)coin(t+', paid from their own wages');else toast(t,'Bought new arms from their own wages: more health and harder blows.');
 }
 function gainXp(list,x,why){
@@ -754,7 +784,7 @@ function gainXp(list,x,why){
   else if(why)coin(why);
   hud();
 }
-function payUp(m){const c=upCost(m);if(!readyFor(m)||st.silver<c)return false;st.silver-=c;m.p=Math.max(0,(m.p||0)-(RANK[m.r+1].c-c));promote(m);hud();save();return true}
+function payUp(m){const c=upCost(m);if(!readyFor(m)||st.silver<c)return false;st.silver-=c;m.p=Math.max(0,(m.p||0)-(RT(m)[m.r+1].c-c));promote(m);hud();save();return true}
 let battle={on:false,quiet:0,kills:0,start:0};
 function battleTick(dt,allies){
   const fighting=allies.some(n=>n.fought&&st.time-n.fought<1);
@@ -852,7 +882,8 @@ function animate(o,dt,moving,speed){
   const m=o.m;o.phase+=dt*speed*1.7;const sw=moving?Math.sin(o.phase)*.75:0;
   m.lL.rotation.x+= (sw-m.lL.rotation.x)*.4;m.lR.rotation.x+=(-sw-m.lR.rotation.x)*.4;
   m.aL.rotation.x=-.5+(moving?sw*.2:0);
-  if(o.atk>0){const p=1-o.atk/.38;m.aR.rotation.x=p<.4?-2.7*p/.4:-2.7+3.4*(p-.4)/.6}else m.aR.rotation.x+=(-sw*.6-m.aR.rotation.x)*.3;
+  if(o.draw>0){o.draw-=dt;m.aL.rotation.x=-1.5;m.aR.rotation.x=-1.45}
+  else if(o.atk>0){const p=1-o.atk/.38;m.aR.rotation.x=p<.4?-2.7*p/.4:-2.7+3.4*(p-.4)/.6}else m.aR.rotation.x+=(-sw*.6-m.aR.rotation.x)*.3;
   m.g.position.set(o.x,o.y,o.z);m.g.rotation.y=o.a;
 }
 
@@ -1081,7 +1112,7 @@ function update(dt){
   if(capS&&capS.peace){const o=st.owners[capS.s.i];$('cap').style.display='block';$('capt').textContent=(relOf(o)==='ally'?'Allied with ':'At peace with ')+F[o].name+'. Declare war to take '+capS.s.name;$('capb').style.width='0%'}
   else if(capS&&st.owners[capS.s.i]!==st.you){$('cap').style.display='block';$('capt').textContent=capS.left?'Defeat the garrison of '+capS.s.name+': '+capS.left+' left':'Hold the ground to take '+capS.s.name;$('capb').style.width=(capS.left?0:capS.s.prog*100)+'%'}else $('cap').style.display='none';
   // npcs
-  netTick(dt);heroTick(dt);bandsTick(dt);dipTick(dt);battleTick(dt,npcs.filter(n=>n.kind==='ally'&&!n.dead));
+  netTick(dt);heroTick(dt);bandsTick(dt);dipTick(dt);arrowsTick(dt);battleTick(dt,npcs.filter(n=>n.kind==='ally'&&!n.dead));
   const allies=npcs.filter(n=>n.kind==='ally'&&!n.dead),rivalMen=npcs.filter(m=>!m.dead&&(m.hero||m.mate)&&m.fac!==st.you),armedP=(player.sail?[]:[player]).concat(npcs.filter(m=>!m.dead&&!m.peace&&m.kind!=='civ'&&m.role!=='merchant'),ghostList()),friends=npcs.filter(n=>!n.dead&&n.fac===st.you&&n.role!=='merchant'&&n.kind!=='civ'),peaceful=npcs.filter(n=>!n.dead&&n.kind!=='civ'&&(n.peace||n.role==='merchant'&&n.fac===st.you)),fighting=npcs.filter(n=>!n.dead&&n.eng&&n.kind!=='civ'),foeCands=player.sail?friends:[player,...friends],gl=ghostList();
   const anyAlly=!net&&st.dip&&Object.values(st.dip).some(x=>x.r==='ally'),alliedMen=anyAlly?npcs.filter(m=>!m.dead&&m.kind!=='civ'&&m.role!=='merchant'&&relOf(m.fac)==='ally'):[],warMen=anyAlly?npcs.filter(m=>hostile(m)&&m.kind!=='civ'&&m.role!=='merchant'):[],aiMen=!net&&st.pact?npcs.filter(m=>!m.dead&&m.fac!==st.you&&m.fac!=='O'&&m.kind!=='civ'&&!m.peace&&m.role!=='merchant'&&!m.hero&&!m.mate):[];
   let slot=0;
@@ -1103,7 +1134,7 @@ function update(dt){
       n.eng=false;
       if(thr){const ax=n.x-thr.x,az=n.z-thr.z,al=Math.hypot(ax,az)||1;tx=n.x+ax/al*8;tz=n.z+az/al*8;spd=5.2}else [tx,tz,spd]=bandStep(n);
     }else if(n.kind==='ally'){
-      let bd=16;for(const e of npcs.concat(gl)){if(e.ghost?e.fac===st.you:!hostile(e))continue;const d=Math.hypot(e.x-player.x,e.z-player.z);if(d<bd){const d2=Math.hypot(e.x-n.x,e.z-n.z);if(!tgt||d2<Math.hypot(tgt.x-n.x,tgt.z-n.z)){tgt=e}}}
+      let bd=n.bow?26:16;for(const e of npcs.concat(gl)){if(e.ghost?e.fac===st.you:!hostile(e))continue;const d=Math.hypot(e.x-player.x,e.z-player.z);if(d<bd){const d2=Math.hypot(e.x-n.x,e.z-n.z);if(!tgt||d2<Math.hypot(tgt.x-n.x,tgt.z-n.z)){tgt=e}}}
       if(tgt){tx=tgt.x;tz=tgt.z;spd=7;if(Math.hypot(tgt.x-n.x,tgt.z-n.z)<4)n.fought=st.time}
       else{const a=player.a+PI+(slot-(allies.length-1)/2)*.5,r=3+(slot%3);tx=player.x+Math.sin(a)*r;tz=player.z+Math.cos(a)*r;if(!los(player.x,player.z,tx,tz)){tx=player.x;tz=player.z}const dd=Math.hypot(tx-n.x,tz-n.z);spd=dd>1?Math.min(13,dd*1.6):0}
       slot++;
@@ -1127,6 +1158,12 @@ function update(dt){
       else if(n.kind==='band')[tx,tz,spd]=bandStep(n);
       else{n.wt-=dt;if(n.wt<=0){n.wt=2+Math.random()*4;const a=Math.random()*6,r=Math.random()*home.R*.6;n.wx=home.x+Math.cos(a)*r;n.wz=home.z+Math.sin(a)*r;if(blocked(n.wx,n.wz))n.wt=0}tx=n.wx;tz=n.wz;spd=Math.hypot(tx-n.x,tz-n.z)>1?2.2:0}
     }
+    if(n.bow&&tgt&&!tgt.dead){const R=NRT(n)[n.rank],bd2=Math.hypot(tgt.x-n.x,tgt.z-n.z)||1;
+      if(bd2<2.4){tx=tgt.x;tz=tgt.z;spd=6}
+      else if(bd2<5){tx=n.x+(n.x-tgt.x)/bd2*6;tz=n.z+(n.z-tgt.z)/bd2*6;spd=5.5}
+      else if(bd2>R.rng){tx=tgt.x;tz=tgt.z;spd=Math.max(spd,6)}
+      else{tx=n.x;tz=n.z;spd=0;n.a+=angTo(n.a,Math.atan2(tgt.x-n.x,tgt.z-n.z))*.3;if(n.cd<=0&&!(tgt===player&&player.sail)){shoot(n,tgt);n.cd=R.cd*(.9+Math.random()*.2)}}
+      if(n.kind==='ally')n.fought=st.time;if(bd2>=2.4)tgt=null}
     const dx=tx-n.x,dz=tz-n.z,d=Math.hypot(dx,dz);
     if(tgt&&d<1.8){spd=0;n.a+=angTo(n.a,Math.atan2(dx,dz))*.3}
     const far=Math.hypot(n.x-player.x,n.z-player.z)>170;n.m.g.visible=!far;
@@ -1141,7 +1178,7 @@ function update(dt){
     n.y=Math.max(getH(n.x,n.z),-.4);
     n.cd-=dt;
     if(tgt&&d<2&&n.cd<=0&&n.atk<=0){n.atk=.38;n.hit=false;n.cd=1.1+Math.random()*.5}
-    if(n.atk>0){n.atk-=dt;if(!n.hit&&n.atk<.2){n.hit=true;if(tgt&&Math.hypot(tgt.x-n.x,tgt.z-n.z)<2.5){if(tgt===player){lastHit=n;hurtPlayer(n.hero?16:n.rank!=null?RANK[n.rank].pd:9)}else if(!tgt.ghost){tgt.hp-=n.hero?26:n.kind==='ally'?RANK[n.rank||0].d*(feastT>0?1.4:1):n.rank!=null?RANK[n.rank].e:n.fac===st.you?14:9;if(tgt.hp<=0){const h=n.hero||n.mate;if(h)h.d.kills++;if(n.sold){n.sold.k++;n.sold.p=(n.sold.p||0)+2;gainXp([n.sold],10)}kill(tgt)}}}}}
+    if(n.atk>0){n.atk-=dt;if(!n.hit&&n.atk<.2){n.hit=true;if(tgt&&Math.hypot(tgt.x-n.x,tgt.z-n.z)<2.5){if(tgt===player){lastHit=n;hurtPlayer(n.hero?16:n.rank!=null?NRT(n)[n.rank].pd*(n.bow?.6:1):9)}else if(!tgt.ghost){tgt.hp-=n.hero?26:n.kind==='ally'?(n.bow?BRANK[n.rank].d*.5:RANK[n.rank||0].d)*(feastT>0?1.4:1):n.rank!=null?NRT(n)[n.rank].e*(n.bow?.6:1):n.fac===st.you?14:9;if(tgt.hp<=0){const h=n.hero||n.mate;if(h)h.d.kills++;if(n.sold){n.sold.k++;n.sold.p=(n.sold.p||0)+2;gainXp([n.sold],10)}kill(tgt)}}}}}
     if((n.fac===st.you||n.hero)&&!n.eng&&n.hp<n.max)n.hp=Math.min(n.max,n.hp+dt*(n.hero?5:2));
     animate(n,dt,spd>.5,spd*.8);
     if(n.working){const w=Math.sin(ptime*3.4+n.ph0);if(n.civ.role==='farmer'){n.m.aR.rotation.x=-1+w*.8;n.m.aL.rotation.x=-1+w*.8}else{n.m.aR.rotation.x=-1.25+w*.05;n.m.aL.rotation.x=-.9}}
@@ -1176,7 +1213,7 @@ function kill(n){if(n.dead)return;n.dead=true;n.deadT=0;if(n.kind!=='civ'&&Math.
   if(n.role==='merchant'&&n.band){const b=n.band;b.dissolve=true;
     if(b.robbed){st.silver+=b.cargo;let extra='';if(b.item){const k=Math.min(PACKMAX-(st.pack[b.item]||0),3);if(k>0){st.pack[b.item]=(st.pack[b.item]||0)+k;extra=' and '+k+' '+PV.find(v=>v.k===b.item).n.toLowerCase()}}
       toast('You take the '+b.goods,'+'+b.cargo+' silver'+extra+'. Infamy '+st.infamy+': markets charge you '+st.infamy*10+'% more.');hud();save()}
-    else if(Math.hypot(n.x-player.x,n.z-player.z)<70)toast('Outlaws cut down '+b.name,'The '+b.goods+' are lost.')}if(!suppressLoot&&n.fac!==st.you&&Math.hypot(n.x-player.x,n.z-player.z)<60)earn((n.kind==='raid'?4:2)+(Math.random()*4|0),'loot');if(n.kind==='ally'){st.men=st.men.filter(m=>m!==n.sold);st.followers=st.men.length;if(n.sold&&n.sold.r>=2)coin(n.sold.nm+' the '+RANK[n.sold.r].n.toLowerCase()+' has fallen');hud()}
+    else if(Math.hypot(n.x-player.x,n.z-player.z)<70)toast('Outlaws cut down '+b.name,'The '+b.goods+' are lost.')}if(!suppressLoot&&n.fac!==st.you&&Math.hypot(n.x-player.x,n.z-player.z)<60)earn((n.kind==='raid'?4:2)+(Math.random()*4|0),'loot');if(n.kind==='ally'){st.men=st.men.filter(m=>m!==n.sold);st.followers=st.men.length;if(n.sold&&n.sold.r>=2)coin(n.sold.nm+' the '+RT(n.sold)[n.sold.r].n.toLowerCase()+' has fallen');hud()}
   if(battle.on&&n.fac!==st.you&&n.kind!=='civ'&&Math.hypot(n.x-player.x,n.z-player.z)<60)battle.kills++}
 
 // ---------- other players (AI) ----------
@@ -1591,7 +1628,9 @@ function renderShop(){
   }else{
     const f=npcs.filter(n=>n.kind==='ally'&&!n.dead).length,hp=hirePrice(),fp=feastPrice();
     const vp=hp*3;
-    h+=card('Hire militia','A farmer swears an oath and joins your warband as militia. Followers earn experience from kills and battles won and rise through the ranks: Spearman, Warrior, Veteran, Huscarl. Each follower takes 1 silver in wages at every tribute. You lead '+f+' of 12.',hp,f>=12?'Warband full':st.silver<hp?'Need '+(hp-st.silver)+' more':'Hire','data-hire="1"',f<12&&st.silver>=hp);
+    h+=card('Hire militia','A farmer with a hand weapon and shield joins your warband as militia. Followers earn experience from kills and battles won and rise through the ranks: Spearman, Warrior, Veteran, Huscarl. Each follower takes 1 silver in wages at every tribute. You lead '+f+' of 12.',hp,f>=12?'Warband full':st.silver<hp?'Need '+(hp-st.silver)+' more':'Hire','data-hire="1"',f<12&&st.silver>=hp);
+    h+=card('Hire a hunter','A hunter with a bow joins as an archer. Archers keep their distance and shoot from up to 16 paces, rising through Archer, Bowman, Marksman and Master Archer: each rank brings more reach, faster shots and harder hits.',hp,f>=12?'Warband full':st.silver<hp?'Need '+(hp-st.silver)+' more':'Hire','data-hire="3"',f<12&&st.silver>=hp);
+    h+=card('Hire a seasoned bowman','A bowman in leather joins at the rank of Bowman.'+(tier<1?' Only towns and kingdom seats have them for hire.':''),vp,tier<1?'Sold in towns':f>=12?'Warband full':st.silver<vp?'Need '+(vp-st.silver)+' more':'Hire','data-hire="4"',tier>=1&&f<12&&st.silver>=vp);
     h+=card('Hire a seasoned warrior','A warrior with helm, sword and leather joins at the rank of Warrior.'+(tier<1?' Only towns and kingdom seats have them for hire.':''),vp,tier<1?'Sold in towns':f>=12?'Warband full':st.silver<vp?'Need '+(vp-st.silver)+' more':'Hire','data-hire="2"',tier>=1&&f<12&&st.silver>=vp);
     h+=card('Feast for the warband','Meat and mead for every follower: they heal fully and hit 40% harder for 90 seconds.'+(tier<1?' Only towns and kingdom seats can host a feast.':''),fp,tier<1?'Sold in towns':!f?'No followers':st.silver<fp?'Need '+(fp-st.silver)+' more':'Hold the feast','data-feast="1"',tier>=1&&f>0&&st.silver>=fp);
     h+=card('Your purse','Tribute every 45 seconds: villages pay 4, towns 10, kingdoms 20. You also take loot from fallen enemies and plunder from captured settlements.','','Wages due: '+f,'data-none="1"',false);
@@ -1609,7 +1648,7 @@ $('dlg').addEventListener('click',e=>{
   if(b.dataset.gear){const k=b.dataset.gear,key=k==='w'?b.dataset.key:+b.dataset.key,item=k==='w'?WP[key]:k==='s'?SHD[key]:k==='h'?HLM[key]:ARM[key];
     if(st.silver<P(item.p))return;st.silver-=P(item.p);st.gear[k]=key;regear();if(k==='a'||k==='h')player.hp=Math.min(pMax(),player.hp+item.hp);coin('Bought: '+item.n)}
   if(b.dataset.food){const v=PV.find(x=>x.k===b.dataset.food);if(st.silver<P(v.p))return;st.silver-=P(v.p);st.pack[v.k]=(st.pack[v.k]||0)+1}
-  if(b.dataset.hire){const r=+b.dataset.hire===2?2:0,p=hirePrice()*(r?3:1);if(st.silver<p||st.men.length>=12)return;st.silver-=p;addMen(1,r);coin(st.men[st.men.length-1].nm+' swears an oath to you as '+RANK[r].n.toLowerCase())}
+  if(b.dataset.hire){const h=+b.dataset.hire,cls=h>=3?'bow':'foot',r=h===2||h===4?2:0,p=hirePrice()*(r?3:1);if(st.silver<p||st.men.length>=12)return;st.silver-=p;addMen(1,r,cls);const m=st.men[st.men.length-1];coin(m.nm+' swears an oath to you as '+RT(m)[r].n.toLowerCase())}
   if(b.dataset.feast){const p=feastPrice();if(st.silver<p)return;st.silver-=p;feastT=90;npcs.forEach(n=>{if(n.kind==='ally'&&!n.dead)n.hp=n.max});coin('The warband feasts')}
   hud();renderShop();save();
 });
@@ -1699,6 +1738,7 @@ function begin(s,online){
   npcs.forEach(removeNpc);npcs=[];S.forEach(x=>{x.spawned=false;x.prog=0});
   S.forEach(x=>{x.civOn=false;x.civs=null});talkTo=null;
   bands.forEach(b=>b.mule&&scene.remove(b.mule));bands=[];boats.forEach(o=>scene.remove(o.m));boats=[];patrolT=3;
+  arrows.forEach(a=>scene.remove(a.m));arrows=[];
   st=s;st.raid=null;dipInit();if(st.silver==null){st.silver=30;st.gear={w:st.you==='V'?'hand':'seax',s:0,a:0,h:0};st.pack={bread:2,ale:1};st.tribIn=45}feastT=0;makePlayer();flags();syncFollowers();hud();
   player.a=0;yaw=PI;mode='play';$('ov').classList.add('hidden');initHeroes();
   if(!online){toast('The saga begins at '+S[F[st.you].home].name,'Find a banner that is not yours and take it.');save()}

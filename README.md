@@ -119,14 +119,33 @@ Every follower is a named soldier who earns experience and rises through five ra
 | Veteran | 160 | Sword, mail byrnie, iron-bossed shield |
 | Huscarl | 280 | Dane axe, mail, the best shield |
 
+### Archers
+
+Archers have their own line of five ranks. They hang back and shoot arrows from range. If an enemy closes in they step away, and if they're caught they draw a knife (a weak blow).
+
+| Rank | Experience | Reach | Arms |
+|---|---|---|---|
+| Hunter | 0 | 16 paces | Hunting bow, hood |
+| Archer | 30 | 18 paces | Stronger bow, full quiver |
+| Bowman | 80 | 20 paces | War bow, leather jerkin |
+| Marksman | 160 | 22 paces | Iron helm, faster shots |
+| Master Archer | 280 | 24 paces | Mail, the finest bow |
+
+- Each rank shoots faster and hits harder, and has more health, though less than foot soldiers of the same rank.
+- They earn experience and savings the same way as foot soldiers, and promotions cost the same.
+- **Hiring at a market:**
+  - **Hire a hunter:** the same price as militia.
+  - **Hire a seasoned bowman:** towns and kingdom seats only, three times the price. Starts at Bowman.
+- **Enemy archers:** some enemy soldiers are archers too, about a third of town and kingdom garrisons and some of every war band. Their arrows can hit you, so close in fast or let your shield wall take the brunt.
+
 **Paying for promotions:** experience makes a soldier *ready* for the next rank, but the new arms must be bought first:
 
-| Rank | Cost of arms |
-|---|---|
-| Spearman | 15 silver |
-| Warrior | 35 silver |
-| Veteran | 70 silver |
-| Huscarl | 120 silver |
+| Foot rank | Archer rank | Cost of arms |
+|---|---|---|
+| Spearman | Archer | 15 silver |
+| Warrior | Bowman | 35 silver |
+| Veteran | Marksman | 70 silver |
+| Huscarl | Master Archer | 120 silver |
 
 - **Soldiers' own savings:** each soldier keeps a purse that grows from:
   - 1 silver of wages at every tribute
