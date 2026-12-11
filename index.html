@@ -243,7 +243,7 @@ const F={
   S:{name:'Saxons',col:'#3b7fe0',perk:'Shield wall: you take 35% less damage in a fight.',home:20},
   V:{name:'Vikings',col:'#d9392c',perk:'Longships: sail twice as fast and strike 25% harder.',home:0},
   G:{name:'Gaels',col:'#5f9a4a'},N:{name:'Northumbria',col:'#8b7aa8'},M:{name:'Mercia',col:'#9a6a44'},K:{name:'Kent',col:'#3c9d97'},B:{name:'Britons',col:'#8a9296'},O:{name:'Outlaws',col:'#3e3b34'},
-  X:{name:'Sellswords',col:'#d8cfb8',perk:'Sellsword: bound to no people and at peace with all. Sell your sword to any people for silver, then swear yourself to one when you choose.',home:11}
+  X:{name:'Sellswords',col:'#d8cfb8',perk:'Sellsword: bound to no people and at peace with all. Sell your sword to any people for silver, win land of your own, and swear yourself to a people when you choose.',home:11}
 };
 const MAIN=['A','S','V'];
 const KO={Gaels:'G',Orkney:'V',Northumbria:'N',Mercia:'M','East Anglia':'A',Kent:'K',Wessex:'S',Britons:'B'};
@@ -611,7 +611,7 @@ function takeContract(f){
   st.contract={f,end:st.time+CONTRACT,foes,kills:0,caps:0,earned:up};d.r='ally';d.t=st.time;
   foes.forEach(g=>{const e=st.dip[g];if(e.r!=='war'){e.r='war';e.t=st.time;e.merc=true}});
   st.silver+=up;news('You sell your sword to '+the(f));
-  toast('Hired by '+the(f)+' for 5 minutes',up+' silver paid. Fight the '+fnames(foes)+': 3 silver a kill, and land you take goes to '+the(f)+' for a rich bounty.');
+  toast('Hired by '+the(f)+' for 5 minutes',up+' silver paid. Fight the '+fnames(foes)+': 3 silver a kill, and a rich bounty for land you hand over to '+the(f)+'.');
   hud();save();
 }
 function endContract(why){
@@ -630,13 +630,13 @@ function endContract(why){
 function swear(f){
   const n=landOf(f),nd={};
   for(const g of Object.keys(F)){if(g===f||g==='O'||g==='X')continue;const p=st.pact[pk(f,g)],r=p?p.r:'war';nd[g]={r,op:r==='ally'?35:r==='peace'?5:MAIN.includes(g)?-20:-10,t:st.time,no:0,lost:-999}}
-  st.dip=nd;st.contract=null;st.raid=null;st.you=f;st.sworn=true;
-  let k=lvOf(st.ren||0);const k0=k;while(k<LV.length-1&&LV[k].hold<=n)k++;if(k>k0)st.ren=LV[k].r;
+  st.dip=nd;st.contract=null;st.raid=null;const mine=st.owners.filter(o=>o==='X').length;st.owners=st.owners.map(o=>o==='X'?f:o);st.you=f;st.sworn=true;
+  let k=lvOf(st.ren||0);const k0=k;while(k<LV.length-1&&LV[k].hold<=n+mine)k++;if(k>k0)st.ren=LV[k].r;
   npcs.filter(m=>m.kind==='ally').forEach(removeNpc);npcs=npcs.filter(m=>!m.gone);
   S.forEach((s,i)=>{if(st.owners[i]===f&&s.spawned){st.gar[i]=Math.max(1,npcs.filter(m=>m.kind==='def'&&m.home===i&&!m.dead).length);despawn(i)}});
   st.px=player.x;st.pz=player.z;const a=player.a;makePlayer();player.a=a;syncFollowers();resetHeroes();flags();
   news('You swear your sword to '+the(f));
-  toast('You swear yourself to '+the(f),'Their '+n+(n===1?' settlement is':' settlements are')+' yours to hold and defend, and their wars and friendships are now yours.'+(k>k0?' Your new lord names you '+lvName(LV[k])+'.':'')+(F[f].perk?' '+F[f].perk:''));
+  toast('You swear yourself to '+the(f),'Their '+n+(n===1?' settlement is':' settlements are')+' yours to hold and defend'+(mine?', alongside the '+mine+' you won yourself':'')+', and their wars and friendships are now yours.'+(k>k0?' Your new lord names you '+lvName(LV[k])+'.':'')+(F[f].perk?' '+F[f].perk:''));
   hud();save();
 }
 function dipHit(f,v,took){const d=st.dip&&st.dip[f];if(!d||net)return;d.op=Math.max(-100,d.op-v);if(took)d.lost=st.time}
@@ -711,7 +711,7 @@ function openDip(fk,note){
     const others=r=>Object.keys(st.dip).filter(g=>g!==f&&landOf(g)&&rel2(f,g)===r).map(g=>'<span style="color:'+F[g].col+'">'+F[g].name+'</span>').join(', ');
     const ow=others('war'),oa=others('ally'),ties=(ow?'At war with '+ow:'At war with no one')+(oa?'. Allied with '+oa:'')+'.';
     return '<div class="row" style="--c:'+c+'"><div class="hd"><b>'+F[f].name+'</b><span class="tag '+d.r+'">'+DIP_ROLE[d.r]+'</span><span class="mood">'+n+(n===1?' settlement':' settlements')+', mood '+mood(d.op)+(MAIN.includes(f)?', with war-leaders':'')+'</span></div><div class="mood">'+ties+'</div><div class="mood">'+hint+'</div>'+(fk===f&&note?'<div class="note">'+esc(note)+'</div>':'')+'<div class="acts">'+acts+'</div></div>'};
-  dialog('<h2>Diplomacy</h2><p class="small" style="margin-bottom:8px">You have '+st.silver+' silver.'+(merc()?'<span class="dipi"> You are a sellsword. Sell your sword to a people at war: they pay up front, 3 silver a kill and a bounty for every settlement you take for them, and you fight their enemies until the contract ends. Serve a people well and you can swear yourself to them for good.</span>':'')+'<span class="dipi"> At peace, neither side fights or raids the other, and their land cannot be taken. Allies also fight your enemies and open their markets to you. Taking their land, killing their warriors and robbing their caravans sours their mood.</span></p><div class="dip">'+fs.map(row).join('')+(st.news&&st.news.length?'<div class="row" style="--c:#c6d3d1"><div class="hd"><b>News</b></div>'+st.news.slice(0,5).map(n=>'<div class="mood">'+esc(n.t)+'</div>').join('')+'</div>':'')+'</div><div class="btns"><button class="main" id="dipX" type="button">Back to the game</button></div>');
+  dialog('<h2>Diplomacy</h2><p class="small" style="margin-bottom:8px">You have '+st.silver+' silver.'+(merc()?'<span class="dipi"> You are a sellsword. Sell your sword to a people at war: they pay up front, 3 silver a kill and a bounty for every settlement you hand over to them, and you fight their enemies until the contract ends. You can also keep land for yourself, with or without a contract: declare war on a people to take theirs. Serve a people well and you can swear yourself to them for good.</span>':'')+'<span class="dipi"> At peace, neither side fights or raids the other, and their land cannot be taken. Allies also fight your enemies and open their markets to you. Taking their land, killing their warriors and robbing their caravans sours their mood.</span></p><div class="dip">'+fs.map(row).join('')+(st.news&&st.news.length?'<div class="row" style="--c:#c6d3d1"><div class="hd"><b>News</b></div>'+st.news.slice(0,5).map(n=>'<div class="mood">'+esc(n.t)+'</div>').join('')+'</div>':'')+'</div><div class="btns"><button class="main" id="dipX" type="button">Back to the game</button></div>');
   $('dlg').querySelectorAll('.dip button').forEach(b=>b.onclick=()=>dipAct(b.dataset.f,b.dataset.a));
   $('dipX').onclick=resume;
   if(fk){const r=[...$('dlg').querySelectorAll('.dip .row')].find(x=>x.querySelector('[data-f="'+fk+'"]'));if(r)r.scrollIntoView({block:'nearest'})}
@@ -885,7 +885,7 @@ function toast(t,sub){$('toast').innerHTML='';const d=document.createElement('di
 function hud(){
   if(!st)return;
   document.documentElement.style.setProperty('--you',F[st.you].col);
-  $('who').textContent=F[st.you].name;{const k=lvOf(st.ren||0),nx=LV[k+1];$('ren').textContent=lvName(LV[k])+(document.body.classList.contains('touch')?', renown ':', renown ')+Math.floor(st.ren||0)+(nx?' of '+nx.r:'')+(merc()?(st.contract?', paid by '+the(st.contract.f)+', '+mmss(st.contract.end-st.time)+' left':', no contract'):', '+held()+' of '+(LV[k].hold>=99?'all':LV[k].hold)+' lands')}
+  $('who').textContent=F[st.you].name;{const k=lvOf(st.ren||0),nx=LV[k+1];$('ren').textContent=lvName(LV[k])+(document.body.classList.contains('touch')?', renown ':', renown ')+Math.floor(st.ren||0)+(nx?' of '+nx.r:'')+(merc()&&st.contract?', paid by '+the(st.contract.f)+', '+mmss(st.contract.end-st.time)+' left':'')+(merc()&&!held()?(st.contract?'':', no contract'):', '+held()+' of '+(LV[k].hold>=99?'all':LV[k].hold)+' lands')}
   const own=S.filter((s,i)=>st.owners[i]===st.you),c=t=>own.filter(s=>s.type===t).length;
   $('cv').textContent=c('V');$('ct').textContent=c('T');$('ck').textContent=c('C');$('ctot').textContent=own.length+' of '+S.length+' settlements';
   const f=npcs.filter(n=>n.kind==='ally'&&!n.dead).length;const rdy=Array.isArray(st.men)?st.men.filter(readyFor).length:0;$('band').textContent=(document.body.classList.contains('touch')?f+(f===1?' follower':' followers'):'Warband: '+f+(f===1?' sworn follower':' sworn followers'))+(rdy?', '+rdy+' ready to rank up':'');
@@ -974,14 +974,22 @@ function fall(){
   st.men=[];addMen(st.you==='A'?3:1,0);hud();
   toast('You fall in battle','You wake at '+s.name+' with a new warband.'+(lost?' Looters took '+lost+' silver.':''));
 }
-function capture(i){
-  if(merc()){const s=S[i],c=st.contract,from=st.owners[i];dipHit(from,25,true);renown(s.type==='C'?35:s.type==='T'?20:10);setOwner(i,c.f,'');st.gar[i]=GAR[s.type];s.spawned=false;s.prog=0;flags();st.caps=(st.caps||0)+1;
+// a sellsword under contract chooses: hand the land to the paymaster for a bounty, or keep it
+function mercChoice(i){
+  const s=S[i],c=st.contract,pay=PLUN[s.type]*2,full=held()>=holdCap();mode='menu';s.prog=0;
+  dialog('<h2>'+esc(s.name)+' is won</h2><p>Your paymaster, '+the(c.f)+', expects it to fly their banner. Hand it over for a bounty of '+pay+' silver, or keep it for yourself: its tribute will be yours, but '+the(c.f)+' will be displeased.</p>'+(full?'<p class="small">As '+(/^[AEIOU]/.test(lvName(LVL()))?'an ':'a ')+lvName(LVL())+' you can hold only '+holdCap()+' settlements. Win renown to keep more.</p>':'')+'<div class="btns"><button class="main" id="cPay" type="button">Hand it to '+the(c.f)+'</button><button id="cKeep" type="button"'+(full?' disabled':'')+'>Keep it for yourself</button></div>');
+  $('cPay').onclick=()=>{resume();capture(i,'pay')};$('cKeep').onclick=()=>{resume();capture(i,'keep')};
+}
+function capture(i,how){
+  if(merc()&&st.contract&&war2(st.contract.f,st.owners[i])&&!how){mercChoice(i);return}
+  if(how==='pay'){const s=S[i],c=st.contract,from=st.owners[i];dipHit(from,25,true);renown(s.type==='C'?35:s.type==='T'?20:10);setOwner(i,c.f,'');st.gar[i]=GAR[s.type];s.spawned=false;s.prog=0;flags();st.caps=(st.caps||0)+1;
     const pay=PLUN[s.type]*2;st.silver+=pay;c.caps++;c.earned+=pay;st.dip[c.f].op=Math.min(100,st.dip[c.f].op+8);const vets=st.men.slice(),n0=st.men.length;addMen(1,0);const got=st.men.length-n0;
     toast(s.name+' taken for '+the(c.f),'They pay you a bounty of '+pay+' silver'+(got?' and a militia man joins your warband':'')+'. Your followers gain 10 experience.');vets.forEach(m=>m.p=(m.p||0)+4);gainXp(vets,10);hud();save();return}
-  const s=S[i],from=st.owners[i];dipHit(from,25,true);renown(s.type==='C'?35:s.type==='T'?20:10);setOwner(i,st.you,net?myNick:'');st.gar[i]=0;s.spawned=false;s.prog=0;flags();st.caps=(st.caps||0)+1;
+  const s=S[i],from=st.owners[i];dipHit(from,25,true);const kept=how==='keep'&&st.contract;if(kept){st.dip[st.contract.f].op-=15;st.contract.caps++}renown(s.type==='C'?35:s.type==='T'?20:10);setOwner(i,st.you,net?myNick:'');st.gar[i]=0;s.spawned=false;s.prog=0;flags();st.caps=(st.caps||0)+1;
   const add=(st.you==='A'?2:1)+(s.type==='C'?1:0);st.silver+=PLUN[s.type];const vets=st.men.slice(),n0=st.men.length;addMen(add,0);const got=st.men.length-n0;
   toast(s.type==='C'?'The kingdom seat of '+s.name+' is yours':s.name+' is yours','You plunder '+PLUN[s.type]+' silver'+(got?' and '+got+' new militia '+(got===1?'joins':'join')+' your warband':'. Your warband is full: win renown to lead more')+'. Your followers gain 10 experience.');vets.forEach(m=>m.p=(m.p||0)+4);gainXp(vets,10);
   hud();save();
+  if(kept)setTimeout(()=>coin(The(st.contract?st.contract.f:from)+' are displeased that you kept '+s.name),1200);
   checkWin();
 }
 function checkWin(){
@@ -1186,13 +1194,11 @@ function update(dt){
     if(s.civOn&&d>140){s.civOn=false;npcs.forEach(n=>{if(n.kind==='civ'&&n.home===i)removeNpc(n)});npcs=npcs.filter(n=>!n.gone)}
     if(!own&&!s.spawned){s.reg=(s.reg||0)+dt;if(s.reg>30){s.reg=0;st.gar[i]=Math.min(GAR[s.type]+1,st.gar[i]+1)}}
     if(!own&&s.spawned&&d<s.R&&!atWar(st.owners[i]))capS={s,peace:true};
-    else if(!own&&s.spawned&&d<s.R&&merc()&&(!st.contract||!war2(st.contract.f,st.owners[i])))capS={s,merc:true};
     else if(!own&&s.spawned&&d<s.R&&held()>=holdCap())capS={s,full:true};
     else if(!own&&s.spawned&&d<s.R){const left=npcs.filter(n=>n.kind==='def'&&n.home===i&&!n.dead).length;capS={s,left};if(!left){s.prog=(s.prog||0)+dt/4;if(s.prog>=1)capture(i)}}
     else if(s.prog)s.prog=Math.max(0,s.prog-dt/3);
   });
-  if(capS&&capS.merc){$('cap').style.display='block';$('capt').textContent=st.contract?The(st.contract.f)+' are not at war with the '+F[st.owners[capS.s.i]].name+' and will not pay for '+capS.s.name:'A sellsword holds no land. Take a contract to win '+capS.s.name+' for a paymaster';$('capb').style.width='0%'}
-  else if(capS&&capS.full){$('cap').style.display='block';$('capt').textContent='As '+(/^[AEIOU]/.test(lvName(LVL()))?'an ':'a ')+lvName(LVL())+' you can hold only '+holdCap()+' settlements. Win renown to take '+capS.s.name;$('capb').style.width='0%'}
+  if(capS&&capS.full){$('cap').style.display='block';$('capt').textContent='As '+(/^[AEIOU]/.test(lvName(LVL()))?'an ':'a ')+lvName(LVL())+' you can hold only '+holdCap()+' settlements. Win renown to take '+capS.s.name;$('capb').style.width='0%'}
   else if(capS&&capS.peace){const o=st.owners[capS.s.i];$('cap').style.display='block';$('capt').textContent=(relOf(o)==='ally'?'Allied with ':'At peace with ')+F[o].name+'. Declare war to take '+capS.s.name;$('capb').style.width='0%'}
   else if(capS&&st.owners[capS.s.i]!==st.you){$('cap').style.display='block';$('capt').textContent=capS.left?'Defeat the garrison of '+capS.s.name+': '+capS.left+' left':'Hold the ground to take '+capS.s.name;$('capb').style.width=(capS.left?0:capS.s.prog*100)+'%'}else $('cap').style.display='none';
   // npcs

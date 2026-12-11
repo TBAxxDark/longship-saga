@@ -201,11 +201,12 @@ Your title and progress show under your health bar and at the top of the warband
 Pick **Sellswords** at the start to belong to no people. You start at Tamworth with 60 silver, 2 followers and peace with everyone. Markets of any people you're not at war with are open to you.
 
 - **Contracts:** open Diplomacy (K) and choose *Sell your sword* for any people at war. They pay up front (25 silver, plus 15 per renown title, plus 10 for the Angles, Saxons or Vikings). For 5 minutes you're their ally and at war with one enemy of theirs, the one pressing hardest on their borders.
-- **Pay:** 3 silver bounty for every kill of that enemy. Any settlement you take is handed to your paymaster for double its plunder as a bounty.
+- **Pay:** 3 silver bounty for every kill of that enemy. When you take one of their settlements you choose: hand it to your paymaster for double its plunder as a bounty, or keep it for yourself and anger them.
 - **Envoys:** while you're free, peoples at war send envoys offering contracts.
 - **When the contract ends:** you're back at peace with their enemy, unless that enemy hates you enough to hold a grudge. Breaking a contract early angers your paymaster and makes every people trust you less.
-- **Limits:** a sellsword holds no land and has no companions.
-- **Swearing yourself to a people:** finish a contract for a people and win their friendship (mood Friendly), and you can swear yourself to them from Diplomacy. Their settlements become yours, along with their wars and friendships, their war-leaders become your companions, and your new lord raises your title so you can hold their land. You can swear to the Angles, Saxons or Vikings (and gain their perk) or to any kingdom: Northumbria, Mercia, Kent, the Britons or the Gaels.
+- **Land of your own:** sellswords can hold land under the Sellswords banner, within the limit set by your renown. Take it while under contract, or declare war on a people yourself (K) and take theirs. Your land pays tribute, and rival war bands may raid it.
+- **Companions:** a sellsword has none until they swear to a people.
+- **Swearing yourself to a people:** finish a contract for a people and win their friendship (mood Friendly), and you can swear yourself to them from Diplomacy. Their settlements become yours, the land you won yourself flies their banner, you take on their wars and friendships, their war-leaders become your companions, and your new lord raises your title so you can hold their land. You can swear to the Angles, Saxons or Vikings (and gain their perk) or to any kingdom: Northumbria, Mercia, Kent, the Britons or the Gaels.
 
 Sellswords are offline only.
 
