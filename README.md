@@ -18,6 +18,7 @@ It's a single HTML file. Open `index.html` in a browser to play. It loads three.
 | Talk to a villager | T | Talk button |
 | War-leaders follow you / spread out | G | Follow me button |
 | Diplomacy | K | Menu, then Diplomacy |
+| Your warband | B | Menu, then Warband |
 | Scoreboard | E at a notice board, or hold Tab anywhere | Read button at a notice board |
 | Eat or drink | 1–5 | Tap the pack bar |
 | Menu | Esc | Menu button |
@@ -70,7 +71,7 @@ Every settlement you hold has a market stall. Stand at it and press E. Villages 
 | Armour | Leather jerkin, iron helm and mail byrnie, each adding health |
 | Food | Rye bread, smoked herring and roast boar, to restore health |
 | Drink | Ale (Courage: hit 20% harder) and mead (Battle-fury: hit 40% harder) |
-| Warband | Hire warriors, or hold a feast that heals your followers and makes them hit harder for 90 seconds |
+| Warband | Hire militia, hire a seasoned warrior (towns and kingdom seats, three times the price), or hold a feast that heals your followers and makes them hit harder for 90 seconds |
 
 Weapons and armour show on your warrior. Food and drink go in your pack, which holds up to 9 of each. Use them with keys 1–5.
 
@@ -105,6 +106,37 @@ Walk up to a villager and press **T** (or tap **Talk**) to speak with them:
   - Infamy raises the price.
   - Stock is limited and refills as they work.
 - Their greeting depends on whose land you're in and on your infamy.
+
+## Soldier ranks
+
+Every follower is a named soldier who earns experience and rises through five ranks. Each rank has better arms (you can see them on the soldier), more health and harder blows:
+
+| Rank | Experience | Arms |
+|---|---|---|
+| Militia | 0 | Knife or hand axe, plain shield, leather cap |
+| Spearman | 30 | Ash spear, rimmed shield |
+| Warrior | 80 | Sword, iron helm, leather jerkin |
+| Veteran | 160 | Sword, mail byrnie, iron-bossed shield |
+| Huscarl | 280 | Dane axe, mail, the best shield |
+
+**Experience:**
+- **10** for each kill the soldier makes.
+- **5 to 20** for every soldier who fought in a battle you win. Bigger battles give more.
+- **10** for every follower when you take a settlement.
+
+**Joining and losing soldiers:**
+- New followers from captures, and the ones you start with, join as militia.
+- At a town or kingdom market you can hire a seasoned soldier who starts at Warrior.
+- A fallen follower is lost for good, so keep your veterans alive.
+- If you can't pay wages, the lowest ranks leave first.
+- Press **B** (or open the **Menu** and tap **Warband**) to see each follower's rank, kills, health and progress to the next rank.
+
+**Other peoples' soldiers have ranks too:**
+- Village garrisons are mostly militia and spearmen.
+- Towns hold spearmen and warriors.
+- Kingdom seats hold warriors and veterans.
+- War bands and patrols are mostly spearmen and warriors.
+- Outlaws are militia.
 
 ## Diplomacy
 
