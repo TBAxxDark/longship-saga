@@ -32,7 +32,8 @@ Walk into the sea to sail a longship.
 
 ## How it plays
 
-- There are 27 settlements: villages, towns with palisades, and kingdom seats with great halls.
+- There are 33 settlements: villages, towns with palisades, and kingdom seats with great halls.
+- The main island is surrounded by smaller islands: Orkneyjar and Sudreyjar in the north, Hjaltland beyond them, Manaw in the west sea, Wiht off the south coast, Fresenholm off the east coast, and the green isle of the Gaels (Dun Glas and Ros Ard) far to the west. Sail to reach them.
 - Defeat a settlement's garrison, then stand inside it to capture it.
 - Every capture adds warriors to your warband, and they follow you and fight beside you.
 - Dirt roads link neighbouring settlements, and patrols walk them:
@@ -42,7 +43,7 @@ Walk into the sea to sail a longship.
   - War bands show on the minimap as triangles in their people's colour. A band heading for you gets a dashed line to its target.
   - Cut a war band off on the way, or meet it at the walls. If it arrives, it raids: drive the raiders off within 75 seconds or lose the settlement.
 - Rival war bands also march on neutral settlements and take them if they arrive in strength.
-- Hold every banner on the island to become High King.
+- Hold every banner on the islands to become High King.
 - Progress saves to your browser's local storage.
 
 ## Silver and markets

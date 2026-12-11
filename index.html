@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Longship Saga</title>
-<meta name="claude:search" content="An open-world third-person action game set on a low-poly island shaped like early medieval Britain. Play as an Angle, a Saxon or a Viking warrior, walk or sail anywhere, fight the garrisons of villages, towns and kingdom halls, and hold the ground to capture them while rival peoples raid your lands. Earn silver from tribute, loot and plunder, then spend it at settlement markets on weapons, shields, armour, food, ale and mead, hired warriors and feasts. Merchant caravans with pack mules travel the roads: escort them for pay and fight off outlaw ambushes, or rob them for their cargo at the cost of infamy. AI teammates and rival players with their own warbands join the game like a multiplayer server: they conquer, raid, respawn, chat and take orders, with a scoreboard of captures, kills and deaths. Play online with friends: join the same server to share one world, team up with players of your people, fight the others, and chat. Farmers and fishers work the fields and shores: talk to them for news, scouting on weakly held settlements and cheap bread, ale and herring. Patrols of every people walk the roads between settlements, and rival war bands march or sail to raid and conquer. A 3D conquest adventure with a growing warband, a minimap and banners that change colour as you take over the island.">
+<meta name="claude:search" content="An open-world third-person action game set on a large low-poly island shaped like early medieval Britain, with smaller islands around it to sail to. Play as an Angle, a Saxon or a Viking warrior, walk or sail anywhere, fight the garrisons of villages, towns and kingdom halls, and hold the ground to capture them while rival peoples raid your lands. Earn silver from tribute, loot and plunder, then spend it at settlement markets on weapons, shields, armour, food, ale and mead, hired warriors and feasts. Merchant caravans with pack mules travel the roads: escort them for pay and fight off outlaw ambushes, or rob them for their cargo at the cost of infamy. AI teammates and rival players with their own warbands join the game like a multiplayer server: they conquer, raid, respawn, chat and take orders, with a scoreboard of captures, kills and deaths. Play online with friends: join the same server to share one world, team up with players of your people, fight the others, and chat. Farmers and fishers work the fields and shores: talk to them for news, scouting on weakly held settlements and cheap bread, ale and herring. Patrols of every people walk the roads between settlements, and rival war bands march or sail to raid and conquer. A 3D conquest adventure with a growing warband, a minimap and banners that change colour as you take over the island.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -36,8 +36,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:#13232c;color:var(--in
 #raid b{color:#ff8b7a}
 #cap{bottom:120px;left:50%;transform:translateX(-50%);width:min(340px,80vw);text-align:center;display:none}
 #cap .hp i{background:var(--you)}
-#mm{right:12px;bottom:12px;width:168px;height:220px;border-radius:12px;border:1px solid var(--edge);background:#1d3a4f;pointer-events:auto;cursor:pointer}
-#mm.big{width:min(70vh,92vw);height:auto;aspect-ratio:640/840;max-height:86vh;right:50%;bottom:50%;transform:translate(50%,50%)}
+#mm{right:12px;bottom:12px;width:168px;height:197px;border-radius:12px;border:1px solid var(--edge);background:#1d3a4f;pointer-events:auto;cursor:pointer}
+#mm.big{width:min(70vh,92vw);height:auto;aspect-ratio:1380/1620;max-height:86vh;right:50%;bottom:50%;transform:translate(50%,50%)}
 #labels{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
 .lab{position:absolute;transform:translate(-50%,-100%);text-align:center;white-space:nowrap;text-shadow:0 1px 4px rgba(0,0,0,.9);font-weight:800;font-size:15px}
 .lab small{display:block;font-weight:500;font-size:13px}
@@ -143,7 +143,7 @@ body.touch #pad{left:14px;bottom:14px;width:110px;height:110px}
 body.touch #knob{width:42px;height:42px;left:34px;top:34px}
 body.touch #tbtn{right:8px;bottom:146px;gap:8px}
 body.touch #tbtn button{width:56px;height:56px;font-size:12px}
-body.touch #mm{width:96px;height:126px;right:8px;bottom:8px;border-radius:10px}
+body.touch #mm{width:96px;height:113px;right:8px;bottom:8px;border-radius:10px}
 body.touch #mm.big{width:min(70vh,92vw);height:auto;right:50%;bottom:50%}
 body.touch #qb{left:8px;bottom:134px;transform:none;gap:4px;flex-wrap:nowrap;max-width:none}
 body.touch #qb button{min-width:42px;min-height:42px;width:42px;padding:2px;font-size:10px;border-radius:8px}
@@ -198,7 +198,7 @@ body.touch .purse{font-size:13px}
   body.touch #knob{left:29px;top:29px}
   body.touch #tbtn{right:96px;bottom:8px;display:grid;grid-template-columns:52px 52px;gap:6px;align-items:end}
   body.touch #tbtn button{width:52px;height:52px}
-  body.touch #mm{width:80px;height:105px}
+  body.touch #mm{width:80px;height:94px}
   body.touch #qb{left:50%;bottom:8px;transform:translateX(-50%)}
   body.touch #qb button{width:40px;min-width:40px;min-height:40px}
   body.touch #chat{top:116px;bottom:auto;width:min(300px,36vw)}
@@ -211,7 +211,7 @@ body.touch .purse{font-size:13px}
 <div id="game"></div>
 <div id="labels"><div class="lab" id="mlab" style="display:none;color:#f1d27a;white-space:normal;width:280px"><div></div><small></small></div></div>
 <div class="hud panel" id="tl"><div class="who" id="who">Longship Saga</div><div class="hp"><i id="hpb" style="width:100%"></i></div><div class="small" id="band">Warband: 0 sworn followers</div><div class="purse"><b id="silver">0</b> silver</div><div id="inf" class="small" style="color:#ff9b8a"></div><div id="coin"></div><div id="buff"></div></div>
-<div class="hud panel" id="tr"><div class="row"><span>Villages<b id="cv">0</b></span><span>Towns<b id="ct">0</b></span><span>Kingdoms<b id="ck">0</b></span></div><div class="small" id="ctot">0 of 27 settlements</div></div>
+<div class="hud panel" id="tr"><div class="row"><span>Villages<b id="cv">0</b></span><span>Towns<b id="ct">0</b></span><span>Kingdoms<b id="ck">0</b></span></div><div class="small" id="ctot">0 of 33 settlements</div></div>
 <div class="hud" id="toast"></div>
 <div class="hud panel" id="raid"></div>
 <div class="hud panel" id="prompt"></div>
@@ -220,7 +220,7 @@ body.touch .purse{font-size:13px}
 <div class="hud panel" id="sb"></div>
 <div class="hud panel" id="cap"><div id="capt">Taking</div><div class="hp"><i id="capb" style="width:0"></i></div></div>
 <div class="hud panel" id="help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move, drag to look, click or <kbd>F</kbd> to strike, <kbd>Shift</kbd> run, <kbd>Space</kbd> jump, <kbd>M</kbd> map, <kbd>E</kbd> trade at your markets or read a notice board, <kbd>T</kbd> talk to villagers, <kbd>1</kbd>–<kbd>5</kbd> eat or drink, <kbd>G</kbd> teammates follow, <kbd>Enter</kbd> chat, <kbd>Tab</kbd> scores anywhere, <kbd>Esc</kbd> menu. Walk into the sea to sail.</div>
-<canvas class="hud" id="mm" width="336" height="440" aria-label="Minimap"></canvas>
+<canvas class="hud" id="mm" width="336" height="394" aria-label="Minimap"></canvas>
 <div id="pad"><div id="knob"></div></div>
 <div id="tbtn"><button type="button" id="tAtk">Strike</button><button type="button" id="tRun">Run</button><button type="button" id="tTrade" class="hide">Trade</button><button type="button" id="tRead" class="hide">Read</button><button type="button" id="tTalk" class="hide">Talk</button><button type="button" id="tMenu">Menu</button></div>
 <div class="ov" id="ov"><div class="dlg" id="dlg"><h2>Longship Saga</h2><p id="loadmsg">Raising the island from the sea…</p></div></div>
@@ -235,14 +235,16 @@ const F={
   A:{name:'Angles',col:'#e7a623',perk:'Kin-band: start with 3 sworn followers and gain 2 with every capture.',home:16},
   S:{name:'Saxons',col:'#3b7fe0',perk:'Shield wall: you take 35% less damage in a fight.',home:20},
   V:{name:'Vikings',col:'#d9392c',perk:'Longships: sail twice as fast and strike 25% harder.',home:0},
-  N:{name:'Northumbria',col:'#8b7aa8'},M:{name:'Mercia',col:'#9a6a44'},K:{name:'Kent',col:'#3c9d97'},B:{name:'Britons',col:'#8a9296'},O:{name:'Outlaws',col:'#3e3b34'}
+  G:{name:'Gaels',col:'#5f9a4a'},N:{name:'Northumbria',col:'#8b7aa8'},M:{name:'Mercia',col:'#9a6a44'},K:{name:'Kent',col:'#3c9d97'},B:{name:'Britons',col:'#8a9296'},O:{name:'Outlaws',col:'#3e3b34'}
 };
 const MAIN=['A','S','V'];
-const KO={Orkney:'V',Northumbria:'N',Mercia:'M','East Anglia':'A',Kent:'K',Wessex:'S',Britons:'B'};
-const N=[['Orkneyjar',420,42,'C','Orkney'],['Sudreyjar',150,180,'V','Orkney'],['Dun Eideann',320,122,'T','Northumbria'],['Bebbanburg',410,168,'C','Northumbria'],['Hagustald',335,218,'V','Northumbria'],['Dunholm',402,250,'V','Northumbria'],['Cair Luel',268,212,'V','Northumbria'],['Eoforwic',415,332,'T','Northumbria'],['Legaceaster',258,432,'T','Mercia'],['Snotingaham',385,440,'V','Mercia'],['Lindcylene',465,425,'T','Mercia'],['Tamworth',350,515,'C','Mercia'],['Hereford',272,560,'V','Mercia'],['Badum',305,648,'V','Mercia'],['Northwic',562,472,'V','East Anglia'],['Theodford',502,515,'T','East Anglia'],['Rendlesham',556,548,'C','East Anglia'],['Colneceaster',522,598,'V','Kent'],['Lunden',462,632,'T','Kent'],['Cantwaraburh',560,668,'C','Kent'],['Wintanceaster',382,700,'C','Wessex'],['Hamwic',398,748,'T','Wessex'],['Sceaftesburh',312,725,'V','Wessex'],['Exanceaster',208,752,'T','Britons'],['Caerdyf',225,622,'V','Britons'],['Mathrafal',210,505,'V','Britons'],['Deganwy',200,418,'C','Britons']];
+const KO={Gaels:'G',Orkney:'V',Northumbria:'N',Mercia:'M','East Anglia':'A',Kent:'K',Wessex:'S',Britons:'B'};
+const N=[['Orkneyjar',420,42,'C','Orkney'],['Sudreyjar',150,180,'V','Orkney'],['Dun Eideann',320,122,'T','Northumbria'],['Bebbanburg',410,168,'C','Northumbria'],['Hagustald',335,218,'V','Northumbria'],['Dunholm',402,250,'V','Northumbria'],['Cair Luel',268,212,'V','Northumbria'],['Eoforwic',415,332,'T','Northumbria'],['Legaceaster',258,432,'T','Mercia'],['Snotingaham',385,440,'V','Mercia'],['Lindcylene',465,425,'T','Mercia'],['Tamworth',350,515,'C','Mercia'],['Hereford',272,560,'V','Mercia'],['Badum',305,648,'V','Mercia'],['Northwic',562,472,'V','East Anglia'],['Theodford',502,515,'T','East Anglia'],['Rendlesham',556,548,'C','East Anglia'],['Colneceaster',522,598,'V','Kent'],['Lunden',462,632,'T','Kent'],['Cantwaraburh',560,668,'C','Kent'],['Wintanceaster',382,700,'C','Wessex'],['Hamwic',398,748,'T','Wessex'],['Sceaftesburh',312,725,'V','Wessex'],['Exanceaster',208,752,'T','Britons'],['Caerdyf',225,622,'V','Britons'],['Mathrafal',210,505,'V','Britons'],['Deganwy',200,418,'C','Britons'],['Hjaltland',548,-38,'V','Orkney'],['Manaw',104,330,'V','Britons'],['Wiht',418,842,'V','Wessex'],['Fresenholm',690,515,'V','East Anglia'],['Dun Glas',8,452,'T','Gaels'],['Ros Ard',-6,560,'V','Gaels']];
+// smaller islands around the main one: [x,z,radius x,radius z] in map units
+const ISL=[[420,42,46,24],[150,180,28,46],[548,-38,32,48],[104,330,30,40],[418,846,56,25],[694,515,34,62],[0,505,62,110],[640,-12,16,12],[262,872,18,13],[64,232,17,20],[724,300,18,14]];
 const LAND=[[230,60],[290,55],[340,85],[372,108],[395,135],[432,158],[430,210],[426,250],[446,290],[472,340],[497,380],[537,420],[588,445],[603,490],[595,540],[580,575],[555,602],[588,635],[607,670],[577,702],[520,707],[470,727],[432,767],[380,782],[320,772],[260,777],[205,792],[150,807],[128,790],[158,760],[203,727],[238,692],[248,657],[213,652],[183,627],[170,582],[168,532],[158,482],[163,442],[158,402],[193,378],[233,393],[238,350],[233,300],[223,250],[238,205],[223,170],[243,130],[223,95]];
 const RAD={V:15,T:22,C:28},PAL={T:19,C:25},GAR={V:3,T:5,C:7},TYPE={V:'village',T:'town',C:'kingdom'};
-const OX=380,OZ=430,TX=660,TZ=920,SXn=165,SZn=230;
+const SC=1.5,OX=345,OZ=410,TX=1380,TZ=1620,SXn=250,SZn=294;
 
 // ---------- noise and terrain ----------
 const hash=(x,y)=>{let h=(Math.imul(x,374761393)+Math.imul(y,668265263))|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
@@ -254,12 +256,12 @@ function segD(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1
 function polyD(px,py){let ins=false,md=1e9;for(let i=0,j=LAND.length-1;i<LAND.length;j=i++){const[xi,yi]=LAND[i],[xj,yj]=LAND[j];if((yi>py)!==(yj>py)&&px<(xj-xi)*(py-yi)/(yj-yi)+xi)ins=!ins;md=Math.min(md,segD(px,py,xi,yi,xj,yj))}return ins?md:-md}
 const ellD=(px,py,cx,cy,rx,ry)=>(1-Math.hypot((px-cx)/rx,(py-cy)/ry))*Math.min(rx,ry);
 function rawH(x,z){
-  const mx=x+OX,my=z+OZ;
-  const d=Math.max(polyD(mx,my),ellD(mx,my,420,42,46,24),ellD(mx,my,150,180,28,46));
+  const mx=x/SC+OX,my=z/SC+OZ;
+  let d=polyD(mx,my);for(const[a,b,c,e]of ISL)d=Math.max(d,ellD(mx,my,a,b,c,e));d*=SC;
   const land=ss(-12,22,d),hills=fbm(x*.017+11,z*.017+7),det=fbm(x*.09,z*.09);
   return -7+land*(9+hills*hills*30*ss(12,85,d)+det*1.6);
 }
-const S=N.map((n,i)=>({i,name:n[0],x:n[1]-OX,z:n[2]-OZ,type:n[3],kingdom:n[4],R:RAD[n[3]]}));
+const S=N.map((n,i)=>({i,name:n[0],x:(n[1]-OX)*SC,z:(n[2]-OZ)*SC,type:n[3],kingdom:n[4],R:RAD[n[3]]}));
 S.forEach(s=>{s.base=Math.max(rawH(s.x,s.z),2.6)});
 function finalH(x,z){let h=rawH(x,z);for(const s of S){const d=Math.hypot(x-s.x,z-s.z);if(d<s.R+16){const t=ss(s.R+16,s.R,d);h=h+(s.base-h)*t}}return h}
 const HG=new Float32Array((SXn+1)*(SZn+1));
@@ -273,7 +275,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
 $('game').appendChild(renderer.domElement);
 const scene=new T.Scene();
 const SKY=new T.Color('#a9c9d6');scene.background=SKY;scene.fog=new T.Fog(SKY,110,430);
-const camera=new T.PerspectiveCamera(60,1,.3,1200);
+const camera=new T.PerspectiveCamera(60,1,.3,1800);
 scene.add(new T.HemisphereLight('#dfeefa','#5b6b3a',.75));
 const sun=new T.DirectionalLight('#ffe3b8',1.05);sun.position.set(-60,90,40);sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-60,right:60,top:60,bottom:-60,near:1,far:260});
@@ -297,7 +299,7 @@ addEventListener('resize',resize);resize();
   }
   g.setAttribute('color',new T.BufferAttribute(col,3));g.computeVertexNormals();
   const m=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true}));m.receiveShadow=true;scene.add(m);
-  const w=new T.Mesh(new T.PlaneGeometry(3000,3000),new T.MeshLambertMaterial({color:'#2f6f86',transparent:true,opacity:.86}));w.rotation.x=-PI/2;w.position.y=0;scene.add(w);
+  const w=new T.Mesh(new T.PlaneGeometry(5000,5000),new T.MeshLambertMaterial({color:'#2f6f86',transparent:true,opacity:.86}));w.rotation.x=-PI/2;w.position.y=0;scene.add(w);
 }
 
 // ---------- materials & helpers ----------
@@ -349,7 +351,7 @@ for(const s of S){
   im.castShadow=true;scene.add(im);
 }
 // roads between neighbouring settlements
-const ROADS=[[2,3],[2,6],[2,4],[3,4],[3,5],[4,5],[4,6],[5,7],[4,7],[6,8],[7,10],[7,9],[8,9],[8,26],[8,25],[8,11],[9,11],[9,10],[10,15],[10,14],[14,15],[14,16],[15,16],[11,15],[11,12],[12,25],[12,24],[12,13],[11,13],[11,18],[15,17],[16,17],[17,18],[17,19],[18,19],[18,20],[20,21],[20,22],[13,22],[13,20],[22,23],[21,19],[25,26],[25,24]];
+const ROADS=[[2,3],[2,6],[2,4],[3,4],[3,5],[4,5],[4,6],[5,7],[4,7],[6,8],[7,10],[7,9],[8,9],[8,26],[8,25],[8,11],[9,11],[9,10],[10,15],[10,14],[14,15],[14,16],[15,16],[11,15],[11,12],[12,25],[12,24],[12,13],[11,13],[11,18],[15,17],[16,17],[17,18],[17,19],[18,19],[18,20],[20,21],[20,22],[13,22],[13,20],[22,23],[21,19],[25,26],[25,24],[31,32]];
 const ADJ=S.map(()=>[]);ROADS.forEach(([a,b])=>{ADJ[a].push(b);ADJ[b].push(a)});
 const door=s=>s.palR?[s.x+Math.cos(s.gate)*(s.palR+3),s.z+Math.sin(s.gate)*(s.palR+3)]:[s.x,s.z+s.R*.9];
 const roadSegs=ROADS.map(([a,b])=>[door(S[a]),door(S[b])]);
@@ -395,11 +397,11 @@ const inField=(x,z,m)=>FIELDS.some(f=>{const dx=x-f.x,dz=z-f.z;return Math.abs(d
 // trees and rocks
 {
   const pts=[];seed=4242;
-  for(let k=0;k<14000&&pts.length<1500;k++){const x=(rnd()-.5)*TX,z=(rnd()-.5)*TZ,h=getH(x,z);if(h<2.2||h>19)continue;if(fbm(x*.02+50,z*.02)<.5)continue;if(S.some(s=>Math.hypot(x-s.x,z-s.z)<s.R+9))continue;if(nearRoad(x,z,4)||inField(x,z,3))continue;pts.push([x,h,z,.7+rnd()*.8])}
+  for(let k=0;k<40000&&pts.length<2800;k++){const x=(rnd()-.5)*TX,z=(rnd()-.5)*TZ,h=getH(x,z);if(h<2.2||h>19)continue;if(fbm(x*.02+50,z*.02)<.5)continue;if(S.some(s=>Math.hypot(x-s.x,z-s.z)<s.R+9))continue;if(nearRoad(x,z,4)||inField(x,z,3))continue;pts.push([x,h,z,.7+rnd()*.8])}
   const tr=new T.InstancedMesh(new T.CylinderGeometry(.22,.32,2,5),mat('#6b4c31'),pts.length),cr=new T.InstancedMesh(new T.ConeGeometry(2,5.2,7),new T.MeshLambertMaterial({color:'#ffffff'}),pts.length),o=new T.Object3D(),c=new T.Color();
   pts.forEach(([x,y,z,s],i)=>{o.position.set(x,y+1*s,z);o.scale.setScalar(s);o.rotation.set(0,i,0);o.updateMatrix();tr.setMatrixAt(i,o.matrix);o.position.y=y+(2+2.4)*s;o.updateMatrix();cr.setMatrixAt(i,o.matrix);c.set(hash(i,9)<.5?'#3f6b35':'#4d7a3a').multiplyScalar(.85+hash(i,2)*.3);cr.setColorAt(i,c)});
   tr.castShadow=cr.castShadow=true;scene.add(tr,cr);
-  const rk=[];for(let k=0;k<6000&&rk.length<220;k++){const x=(rnd()-.5)*TX,z=(rnd()-.5)*TZ,h=getH(x,z);if(h>12&&!S.some(s=>Math.hypot(x-s.x,z-s.z)<s.R+6))rk.push([x,h,z,1+rnd()*2.5])}
+  const rk=[];for(let k=0;k<16000&&rk.length<420;k++){const x=(rnd()-.5)*TX,z=(rnd()-.5)*TZ,h=getH(x,z);if(h>12&&!S.some(s=>Math.hypot(x-s.x,z-s.z)<s.R+6))rk.push([x,h,z,1+rnd()*2.5])}
   const ri=new T.InstancedMesh(new T.DodecahedronGeometry(1,0),mat('#8f8c84'),rk.length);
   rk.forEach(([x,y,z,s],i)=>{o.position.set(x,y+s*.3,z);o.scale.set(s,s*.7,s);o.rotation.set(i,i*2,0);o.updateMatrix();ri.setMatrixAt(i,o.matrix)});ri.castShadow=true;scene.add(ri);
 }
@@ -526,7 +528,7 @@ function shoreNear(s){for(let r=s.R+6;r<90;r+=3)for(let k=0;k<20;k++){const a=k/
 function civsFor(s){
   if(s.civs)return s.civs;seed=s.i*131+7;
   if(s.fish===undefined)s.fish=shoreNear(s);
-  const pool=CNAMES[s.kingdom==='Orkney'?'V':s.kingdom==='Britons'?'B':'E'],n=(s.type==='V'?2:s.type==='T'?3:4)+(rnd()*2|0);
+  const pool=CNAMES[s.kingdom==='Orkney'?'V':(s.kingdom==='Britons'||s.kingdom==='Gaels')?'B':'E'],n=(s.type==='V'?2:s.type==='T'?3:4)+(rnd()*2|0);
   s.civs=[];for(let k=0;k<n;k++)s.civs.push({role:k===0&&s.fish?'fisher':'farmer',name:pool[(rnd()*pool.length)|0],cloth:CCLOTH[rnd()*CCLOTH.length|0],stock:2+rnd()*3,ale:rnd()<.5,last:st.time});
   return s.civs;
 }
@@ -560,7 +562,17 @@ let lastHit=null,nearCiv=null,talkTo=null,nearMarket=-1,nearBoard=-1,sbBoard=fal
 let st=null,mode='load',npcs=[],player=null,ptime=0,keys={},yaw=.6,pitch=.38,camD=8,toastT=0,saveT=0,mmT=0,touchMove={x:0,y:0},runToggle=false,demoA=0;
 const you=()=>st.you;
 function fresh(f){
-  return{you:f,owners:S.map(s=>KO[s.kingdom]),gar:S.map(s=>GAR[s.type]+(MAIN.includes(KO[s.kingdom])?1:0)),px:S[F[f].home].x,pz:S[F[f].home].z+(S[F[f].home].palR?S[F[f].home].palR-3:7),followers:f==='A'?3:1,raidIn:100,expandIn:140,time:0,won:false,silver:30,gear:{w:f==='V'?'hand':'seax',s:0,a:0,h:0},pack:{bread:2,ale:1},tribIn:45};
+  return{ver:2,you:f,owners:S.map(s=>KO[s.kingdom]),gar:S.map(s=>GAR[s.type]+(MAIN.includes(KO[s.kingdom])?1:0)),px:S[F[f].home].x,pz:S[F[f].home].z+(S[F[f].home].palR?S[F[f].home].palR-3:7),followers:f==='A'?3:1,raidIn:100,expandIn:140,time:0,won:false,silver:30,gear:{w:f==='V'?'hand':'seax',s:0,a:0,h:0},pack:{bread:2,ale:1},tribIn:45};
+}
+// saves from before the map grew: 27 settlements on a smaller island
+function migrate(s){
+  if(!s||!Array.isArray(s.owners)||s.ver===2)return s;
+  if(s.owners.length!==27)return null;
+  const mv=(x,z)=>[(x+380-OX)*SC,(z+430-OZ)*SC];
+  for(let i=27;i<S.length;i++){s.owners.push(KO[S[i].kingdom]);s.gar.push(GAR[S[i].type]+(MAIN.includes(KO[S[i].kingdom])?1:0))}
+  if(typeof s.px==='number'){[s.px,s.pz]=mv(s.px,s.pz)}
+  (s.heroes||[]).forEach(d=>{if(typeof d.x==='number')[d.x,d.z]=mv(d.x,d.z)});
+  s.ver=2;return s;
 }
 function flags(){S.forEach((s,i)=>s.flagMat.color.set(F[st.owners[i]].col))}
 
@@ -590,7 +602,7 @@ function hud(){
   document.documentElement.style.setProperty('--you',F[st.you].col);
   $('who').textContent=F[st.you].name;
   const own=S.filter((s,i)=>st.owners[i]===st.you),c=t=>own.filter(s=>s.type===t).length;
-  $('cv').textContent=c('V');$('ct').textContent=c('T');$('ck').textContent=c('C');$('ctot').textContent=own.length+' of 27 settlements';
+  $('cv').textContent=c('V');$('ct').textContent=c('T');$('ck').textContent=c('C');$('ctot').textContent=own.length+' of '+S.length+' settlements';
   const f=npcs.filter(n=>n.kind==='ally'&&!n.dead).length;$('band').textContent=document.body.classList.contains('touch')?f+(f===1?' follower':' followers'):'Warband: '+f+(f===1?' sworn follower':' sworn followers');
   $('silver').textContent=st.silver;$('inf').textContent=st.infamy?'Infamy '+st.infamy+': prices +'+st.infamy*10+'%':'';
   $('qb').innerHTML=PV.map((v,i)=>'<button type="button" data-use="'+v.k+'"'+((st.pack[v.k]||0)?'':' disabled')+' aria-label="'+v.n+'"><i>'+(i+1)+'</i>'+v.s+'<b>'+(st.pack[v.k]||0)+'</b></button>').join('');
@@ -695,7 +707,7 @@ function route(srcs,dst){
 function landing(t){
   const[dx0,dz0]=door(t);let best=null;
   for(let k=0;k<24;k++){const a=k/24*PI*2,ux=Math.cos(a),uz=Math.sin(a);
-    for(let d=8;d<160;d+=3){if(getH(dx0+ux*d,dz0+uz*d)<-1.2){if(!best||d<best.d)best={d,shore:snap(dx0+ux*(d-7),dz0+uz*(d-7)),sea:[dx0+ux*(d+5),dz0+uz*(d+5)],a:Math.atan2(-ux,-uz)};break}}}
+    for(let d=8;d<240;d+=3){if(getH(dx0+ux*d,dz0+uz*d)<-1.2){if(!best||d<best.d)best={d,shore:snap(dx0+ux*(d-7),dz0+uz*(d-7)),sea:[dx0+ux*(d+5),dz0+uz*(d+5)],a:Math.atan2(-ux,-uz)};break}}}
   return best;
 }
 function makeBand(fac,kind,start,pts,size,target){
@@ -828,7 +840,7 @@ function update(dt){
   const mx=fx*iy+rx*ix,mz=fz*iy+rz*ix,moving=il>.1;
   const gh=getH(player.x,player.z);player.sail=gh<-1;
   const run=keys.shift||keys.Shift||runToggle;
-  const sp=player.sail?(st.you==='V'?24:12):(run?13:6.5)*(player.atk>0?.5:1);
+  const sp=player.sail?(st.you==='V'?30:15):(run?13:6.5)*(player.atk>0?.5:1);
   if(moving){player.x+=mx*sp*dt;player.z+=mz*sp*dt;const ta=Math.atan2(mx,mz);player.a+=angTo(player.a,ta)*Math.min(1,dt*(player.sail?3:12))}
   collide(player);
   const g2=getH(player.x,player.z);
@@ -1419,8 +1431,8 @@ function labels(){mlabel();hlabels();glabels();
     L.d.style.opacity=Math.min(1,(150-d)/40);});
 }
 const mm=$('mm'),mx=mm.getContext('2d'),mmBg=document.createElement('canvas');
-{mmBg.width=168;mmBg.height=230;const c=mmBg.getContext('2d'),img=c.createImageData(168,230);
- for(let y=0;y<230;y++)for(let x=0;x<168;x++){const h=getH((x/168-.5)*TX,(y/230-.5)*TZ),k=(y*168+x)*4,col=h<-.5?[29,58,79]:h<1.6?[190,172,128]:h>18?[140,140,120]:[96+h*2,138-h,74];img.data.set([col[0],col[1],col[2],255],k)}
+{mmBg.width=168;mmBg.height=197;const c=mmBg.getContext('2d'),img=c.createImageData(168,197);
+ for(let y=0;y<197;y++)for(let x=0;x<168;x++){const h=getH((x/168-.5)*TX,(y/197-.5)*TZ),k=(y*168+x)*4,col=h<-.5?[29,58,79]:h<1.6?[190,172,128]:h>18?[140,140,120]:[96+h*2,138-h,74];img.data.set([col[0],col[1],col[2],255],k)}
  c.putImageData(img,0,0)}
 function minimap(){
   const W=mm.width,H=mm.height;mx.imageSmoothingEnabled=true;mx.drawImage(mmBg,0,0,W,H);
@@ -1547,7 +1559,7 @@ $('dlg').addEventListener('click',e=>{
 function dialog(h){$('dlg').classList.remove('shop');$('dlg').innerHTML=h;$('ov').classList.remove('hidden')}
 function picker(){
   leaveOnline();mode='pick';$('chat').style.display='none';sbOn=sbPin=sbBoard=false;$('sb').style.display='none';heroes.forEach(h=>h.lab.style.display='none');let saved=null;try{saved=JSON.parse(localStorage.getItem('lss-save')||'null')}catch(e){}
-  if(saved&&(!saved.owners||saved.owners.length!==S.length))saved=null;
+  saved=migrate(saved);if(saved&&saved.owners.length!==S.length)saved=null;
   dialog('<h2>Choose your people</h2><p>Walk, ride the waves and fight your way across the island. Defeat a garrison, hold its ground, and the settlement is yours. Every banner on the island can be taken.</p>'+
    '<div id="onl"></div><div class="opts" style="margin-bottom:14px"><div><span>AI teammates on your side</span><div class="seg" data-o="team">'+[0,1,2,3].map(v=>'<button type="button" data-v="'+v+'"'+(mpSet.team===v?' class="on"':'')+'>'+v+'</button>').join('')+'</div></div>'+
    '<div><span>AI rival players for each other people</span><div class="seg" data-o="riv">'+[0,1,2].map(v=>'<button type="button" data-v="'+v+'"'+(mpSet.riv===v?' class="on"':'')+'>'+v+'</button>').join('')+'</div></div></div>'+
@@ -1555,7 +1567,7 @@ function picker(){
    (saved?'<div class="btns"><button class="main" type="button" id="cont">Continue as the '+F[saved.you].name+', '+saved.owners.filter(o=>o===saved.you).length+' settlements held</button></div>':''));
   $('dlg').querySelectorAll('.opts .seg[data-o="team"] button,.opts .seg[data-o="riv"] button').forEach(b=>b.onclick=()=>{const o=b.parentNode.dataset.o;mpSet[o]=+b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
   $('dlg').querySelectorAll('.pick').forEach(b=>b.onclick=()=>{const f=b.dataset.f;let s=null;
-    if(onlineSet.on&&room){try{s=JSON.parse(localStorage.getItem('lss-online-'+onlineSet.srv)||'null')}catch(e){}if(!s||s.you!==f||!s.owners||s.owners.length!==S.length)s=null}
+    if(onlineSet.on&&room){try{s=migrate(JSON.parse(localStorage.getItem('lss-online-'+onlineSet.srv)||'null'))}catch(e){}if(!s||s.you!==f||!s.owners||s.owners.length!==S.length)s=null}
     if(!s){s=fresh(f);s.mp={team:mpSet.team,riv:mpSet.riv}}
     const on=onlineSet.on&&room;begin(s,on);if(on)goOnline(onlineSet.srv)});
   if(saved)$('cont').onclick=()=>begin(saved);
@@ -1582,14 +1594,14 @@ let last=performance.now();
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
   if(mode==='play'){update(dt);cameraFollow(dt)}
-  else if(!player||mode==='pick'||mode==='load'){demoA+=dt*.05;camera.position.set(Math.sin(demoA)*260,190,Math.cos(demoA)*260+40);camera.lookAt(0,0,40);sun.position.set(-60,90,40);sun.target.position.set(0,0,0)}
+  else if(!player||mode==='pick'||mode==='load'){demoA+=dt*.05;camera.position.set(Math.sin(demoA)*380,270,Math.cos(demoA)*380+40);camera.lookAt(0,0,40);sun.position.set(-60,90,40);sun.target.position.set(0,0,0)}
   S.forEach((s,i)=>{s.flag.rotation.y=Math.sin(now*.002+i)*.25});
   renderer.render(scene,camera);labels();
   mmT+=dt;if(mmT>.1){mmT=0;minimap()}
   requestAnimationFrame(frame);
 }
 function start(d){
-  if(d&&d.st&&d.st.owners){begin(d.st);menu()}else{flags0();picker()}
+  const hs=d&&d.st?migrate(d.st):null;if(hs&&hs.owners.length===S.length){begin(hs);menu()}else{flags0();picker()}
   requestAnimationFrame(frame);
 }
 function flags0(){S.forEach(s=>s.flagMat.color.set(F[KO[s.kingdom]].col))}
