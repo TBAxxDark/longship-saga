@@ -141,6 +141,23 @@ Press **K** (or open the **Menu** and tap **Diplomacy**) to deal with every othe
 - An ally whose mood sours ends the alliance.
 - Robbing a caravan of a people you're at peace with means war.
 
+**Between the other peoples:** the other peoples keep their own treaties with each other too.
+- At the start, the rival peoples are at war with everyone. The kingdoms are mostly at peace with each other, apart from a couple of feuds.
+- As the game goes on, they act on their own:
+  - Neighbours declare war, especially on someone weaker.
+  - Long wars end in peace, especially when one side is losing badly.
+  - Peoples who share an enemy may swear an alliance, and alliances can lapse.
+- When a war breaks out, the victim's allies may join it.
+- **What their treaties change:**
+  - Peoples at war send war bands against each other's land. This includes the kingdoms, not only the rival peoples.
+  - Their warriors fight when they meet.
+  - Peoples at peace or allied leave each other alone, and war-leaders won't attack their friends' land.
+- **How it affects you:**
+  - Declaring war on a people may bring its allies into the war against you.
+  - Allying with someone's enemy sours that people's mood toward you.
+  - Sharing an enemy warms it, and makes an alliance easier.
+- Each row of the diplomacy panel lists who that people is at war and allied with, and a news list shows the latest treaties and wars. Big changes also pop up as messages.
+
 Diplomacy is for single-player games. Online, everyone is at war.
 
 ## War-leaders
