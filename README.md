@@ -142,3 +142,32 @@ You can change these from the pause menu at any time; doing so replaces everyone
 - Rivals may answer trash talk.
 
 **Scoreboard:** hold **Tab** (or tap **Scores**) to see each people's land, and every player's captures, kills, deaths, warband size and what they're doing right now.
+
+## Online with friends
+
+Several people can play in the same world at once.
+
+**Joining:**
+
+1. On the "Choose your people" screen, pick **Online with friends**, type your name and a server name, then pick your people.
+2. Everyone who joins the same server name shares one world. The screen lists servers that have players on them right now.
+
+**How it plays:**
+
+- **Teams and fighting:** players of the same people are a team. Players of different peoples can fight each other.
+- **What everyone sees:**
+  - every player, with a name tag and health bar
+  - other players' attacks, which also hurt the enemies around them
+  - captures, which change the map for everyone
+  - chat
+  - everyone's score on the scoreboard
+- **The host:**
+  - The first player on a server hosts the world. Their map is the shared one, and AI players run on their game.
+  - If the host leaves, the next player takes over without interruption.
+- **Saves:** your character (silver, gear, pack) and the world you last saw are saved separately for each server.
+
+**Limits:**
+
+- **Who can join:** online play works only when the game is opened on claude.ai by signed-in people who have access to it. The owner shares it with them from the Share menu. People opening a public link, or the downloaded HTML file, play offline.
+- **What isn't shared:** each player's own followers, garrisons, merchants and villagers are simulated on their own screen.
+- **Nothing is stored online:** a server's world lasts while someone is on it. When the first player comes back, their saved copy becomes the world again.

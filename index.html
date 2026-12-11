@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Longship Saga</title>
-<meta name="claude:search" content="An open-world third-person action game set on a low-poly island shaped like early medieval Britain. Play as an Angle, a Saxon or a Viking warrior, walk or sail anywhere, fight the garrisons of villages, towns and kingdom halls, and hold the ground to capture them while rival peoples raid your lands. Earn silver from tribute, loot and plunder, then spend it at settlement markets on weapons, shields, armour, food, ale and mead, hired warriors and feasts. Merchant caravans with pack mules travel the roads: escort them for pay and fight off outlaw ambushes, or rob them for their cargo at the cost of infamy. AI teammates and rival players with their own warbands join the game like a multiplayer server: they conquer, raid, respawn, chat and take orders, with a scoreboard of captures, kills and deaths. Farmers and fishers work the fields and shores: talk to them for news, scouting on weakly held settlements and cheap bread, ale and herring. Patrols of every people walk the roads between settlements, and rival war bands march or sail to raid and conquer. A 3D conquest adventure with a growing warband, a minimap and banners that change colour as you take over the island.">
+<meta name="claude:search" content="An open-world third-person action game set on a low-poly island shaped like early medieval Britain. Play as an Angle, a Saxon or a Viking warrior, walk or sail anywhere, fight the garrisons of villages, towns and kingdom halls, and hold the ground to capture them while rival peoples raid your lands. Earn silver from tribute, loot and plunder, then spend it at settlement markets on weapons, shields, armour, food, ale and mead, hired warriors and feasts. Merchant caravans with pack mules travel the roads: escort them for pay and fight off outlaw ambushes, or rob them for their cargo at the cost of infamy. AI teammates and rival players with their own warbands join the game like a multiplayer server: they conquer, raid, respawn, chat and take orders, with a scoreboard of captures, kills and deaths. Play online with friends: join the same server to share one world, team up with players of your people, fight the others, and chat. Farmers and fishers work the fields and shores: talk to them for news, scouting on weakly held settlements and cheap bread, ale and herring. Patrols of every people walk the roads between settlements, and rival war bands march or sail to raid and conquer. A 3D conquest adventure with a growing warband, a minimap and banners that change colour as you take over the island.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -111,6 +111,11 @@ body.touch #help{display:none}
 .lab .hb{display:block;width:64px;height:5px;margin:3px auto 0;background:#0b151a;border-radius:3px;overflow:hidden}
 .lab .hb i{display:block;height:100%;background:#e9573f}
 .opts{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:14px}
+.txt{min-height:44px;border-radius:10px;border:1px solid var(--edge);background:#0f1d24;color:var(--ink);font:500 16px "Alegreya Sans",sans-serif;padding:0 12px;width:200px}
+.srvs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.srvs .small{width:100%}
+.srvs button{min-height:38px;font-size:14px}
+.srvs button.on{background:#f3e6c4;color:#13232c}
 .opts span{display:block;font-size:14px;color:#c6d3d1;margin-bottom:4px}
 .seg{display:flex;gap:4px}
 .seg button{min-width:48px;padding:0 12px}
@@ -510,7 +515,7 @@ function use(k){
   coin(v.n+': +'+v.heal+' health');hud();
 }
 $('qb').addEventListener('click',e=>{const b=e.target.closest('[data-use]');if(b){use(b.dataset.use);b.blur()}});
-function save(){if(!st)return;st.px=player.x;st.pz=player.z;heroes.forEach(h=>{if(h.npc&&!h.npc.dead){h.d.x=h.npc.x;h.d.z=h.npc.z}});try{localStorage.setItem('lss-save',JSON.stringify(st))}catch(e){}}
+function save(){if(!st)return;st.px=player.x;st.pz=player.z;heroes.forEach(h=>{if(h.npc&&!h.npc.dead){h.d.x=h.npc.x;h.d.z=h.npc.z}});try{localStorage.setItem(net?'lss-online-'+net.name:'lss-save',JSON.stringify(st))}catch(e){}}
 
 // ---------- input ----------
 addEventListener('keydown',e=>{
@@ -549,7 +554,7 @@ $('tTalk').addEventListener('click',()=>{if(nearCiv)openTalk(nearCiv)});
 $('tTrade').addEventListener('click',()=>{if(nearMarket>=0)openShop(nearMarket)});
 $('mm').addEventListener('click',()=>$('mm').classList.toggle('big'));
 
-function attack(){if(mode!=='play'||!player||player.atk>0||player.sail)return;player.atk=.38;player.hit=false}
+function attack(){if(mode!=='play'||!player||player.atk>0||player.sail)return;player.atk=.38;player.hit=false;if(net)net.as++}
 
 // ---------- collisions ----------
 function collide(o){
@@ -579,7 +584,7 @@ function fall(){
   toast('You fall in battle','You wake at '+s.name+' with a new warband.'+(lost?' Looters took '+lost+' silver.':''));
 }
 function capture(i){
-  const s=S[i],from=st.owners[i];st.owners[i]=st.you;st.gar[i]=0;s.spawned=false;s.prog=0;flags();st.caps=(st.caps||0)+1;teamCheer(s);
+  const s=S[i],from=st.owners[i];setOwner(i,st.you,net?myNick:'');st.gar[i]=0;s.spawned=false;s.prog=0;flags();st.caps=(st.caps||0)+1;teamCheer(s);
   const add=(st.you==='A'?2:1)+(s.type==='C'?1:0);st.silver+=PLUN[s.type];st.followers=Math.min(12,npcs.filter(n=>n.kind==='ally'&&!n.dead).length+add);syncFollowers();
   toast(s.type==='C'?'The kingdom seat of '+s.name+' is yours':s.name+' is yours','You plunder '+PLUN[s.type]+' silver and '+add+' new '+(add===1?'warrior joins':'warriors join')+' your warband. Its market is open to you.');
   hud();save();
@@ -692,7 +697,7 @@ function arrive(b){
     toast('The '+F[b.fac].name+' raid '+t.name,'Drive them off within 75 seconds or lose it.');return;
   }
   if(st.owners[b.target]===b.fac){alive.forEach(removeNpc);return}
-  if(alive.length>=2){despawn(b.target);st.owners[b.target]=b.fac;st.gar[b.target]=Math.min(GAR[t.type]+1,alive.length+1);flags();hud();
+  if(alive.length>=2){despawn(b.target);setOwner(b.target,b.fac);st.gar[b.target]=Math.min(GAR[t.type]+1,alive.length+1);flags();hud();
     toast('The '+F[b.fac].name+' take '+t.name,'Their banner now flies over the '+TYPE[t.type]+'.')}
   alive.forEach(removeNpc);
 }
@@ -782,8 +787,8 @@ function update(dt){
   });
   if(capS&&st.owners[capS.s.i]!==st.you){$('cap').style.display='block';$('capt').textContent=capS.left?'Defeat the garrison of '+capS.s.name+': '+capS.left+' left':'Hold the ground to take '+capS.s.name;$('capb').style.width=(capS.left?0:capS.s.prog*100)+'%'}else $('cap').style.display='none';
   // npcs
-  heroTick(dt);bandsTick(dt);
-  const allies=npcs.filter(n=>n.kind==='ally'&&!n.dead),rivalMen=npcs.filter(m=>!m.dead&&(m.hero||m.mate)&&m.fac!==st.you),armedP=(player.sail?[]:[player]).concat(npcs.filter(m=>!m.dead&&!m.peace&&m.kind!=='civ'&&m.role!=='merchant')),friends=npcs.filter(n=>!n.dead&&n.fac===st.you&&n.role!=='merchant'&&n.kind!=='civ'),peaceful=npcs.filter(n=>!n.dead&&n.kind!=='civ'&&(n.peace||n.role==='merchant'&&n.fac===st.you)),fighting=npcs.filter(n=>!n.dead&&n.eng&&n.kind!=='civ'),foeCands=player.sail?friends:[player,...friends];
+  netTick(dt);heroTick(dt);bandsTick(dt);
+  const allies=npcs.filter(n=>n.kind==='ally'&&!n.dead),rivalMen=npcs.filter(m=>!m.dead&&(m.hero||m.mate)&&m.fac!==st.you),armedP=(player.sail?[]:[player]).concat(npcs.filter(m=>!m.dead&&!m.peace&&m.kind!=='civ'&&m.role!=='merchant'),ghostList()),friends=npcs.filter(n=>!n.dead&&n.fac===st.you&&n.role!=='merchant'&&n.kind!=='civ'),peaceful=npcs.filter(n=>!n.dead&&n.kind!=='civ'&&(n.peace||n.role==='merchant'&&n.fac===st.you)),fighting=npcs.filter(n=>!n.dead&&n.eng&&n.kind!=='civ'),foeCands=player.sail?friends:[player,...friends],gl=ghostList();
   let slot=0;
   for(const n of npcs){
     if(n.dead){n.deadT+=dt;n.m.g.rotation.x=Math.max(-PI/2,-n.deadT*5);n.m.g.position.y=n.y-Math.max(0,n.deadT-2.5)*.8;if(n.deadT>4)removeNpc(n);continue}
@@ -803,13 +808,14 @@ function update(dt){
       n.eng=false;
       if(thr){const ax=n.x-thr.x,az=n.z-thr.z,al=Math.hypot(ax,az)||1;tx=n.x+ax/al*8;tz=n.z+az/al*8;spd=5.2}else [tx,tz,spd]=bandStep(n);
     }else if(n.kind==='ally'){
-      let bd=16;for(const e of npcs){if(!hostile(e))continue;const d=Math.hypot(e.x-player.x,e.z-player.z);if(d<bd){const d2=Math.hypot(e.x-n.x,e.z-n.z);if(!tgt||d2<Math.hypot(tgt.x-n.x,tgt.z-n.z)){tgt=e}}}
+      let bd=16;for(const e of npcs.concat(gl)){if(e.ghost?e.fac===st.you:!hostile(e))continue;const d=Math.hypot(e.x-player.x,e.z-player.z);if(d<bd){const d2=Math.hypot(e.x-n.x,e.z-n.z);if(!tgt||d2<Math.hypot(tgt.x-n.x,tgt.z-n.z)){tgt=e}}}
       if(tgt){tx=tgt.x;tz=tgt.z;spd=7}
       else{const a=player.a+PI+(slot-(allies.length-1)/2)*.5,r=3+(slot%3);tx=player.x+Math.sin(a)*r;tz=player.z+Math.cos(a)*r;if(!los(player.x,player.z,tx,tz)){tx=player.x;tz=player.z}const dd=Math.hypot(tx-n.x,tz-n.z);spd=dd>1?Math.min(13,dd*1.6):0}
       slot++;
       if(Math.hypot(player.x-n.x,player.z-n.z)>55&&!player.sail){const a=Math.random()*6;[n.x,n.z]=snap(player.x+Math.cos(a)*3,player.z+Math.sin(a)*3);n.path=null}
     }else if(n.fac===st.you){
       let bd=n.eng?40:20;for(const e of npcs){if(!hostile(e))continue;const d=Math.hypot(e.x-n.x,e.z-n.z);if(d<bd){bd=d;tgt=e}}
+      for(const e of gl){if(e.fac===st.you)continue;const d=Math.hypot(e.x-n.x,e.z-n.z);if(d<bd){bd=d;tgt=e}}
       n.eng=!!tgt;
       if(tgt){tx=tgt.x;tz=tgt.z;spd=6.4}else [tx,tz,spd]=bandStep(n);
     }else if(n.peace){
@@ -818,7 +824,7 @@ function update(dt){
       if(tgt){tx=tgt.x;tz=tgt.z;spd=6.2}else [tx,tz,spd]=bandStep(n);
     }else{
       const home=n.home>=0?S[n.home]:null;let bd=n.eng?60:n.kind==='raid'?30:n.kind==='band'?24:22;
-      for(const c of(n.hero||n.mate?armedP:n.fac==='O'?foeCands.concat(peaceful,rivalMen):foeCands.concat(rivalMen))){if(c.fac===n.fac)continue;const d=Math.hypot(c.x-n.x,c.z-n.z);if(d<bd){bd=d;tgt=c}}
+      for(const c of(n.hero||n.mate?armedP:n.fac==='O'?foeCands.concat(peaceful,rivalMen,gl):foeCands.concat(rivalMen,gl))){if(c.fac===n.fac)continue;const d=Math.hypot(c.x-n.x,c.z-n.z);if(d<bd){bd=d;tgt=c}}
       if(n.kind==='def'&&Math.hypot(n.x-home.x,n.z-home.z)>48)tgt=null;
       n.eng=!!tgt;
       if(tgt){tx=tgt.x;tz=tgt.z;spd=6.2}
@@ -839,7 +845,7 @@ function update(dt){
     n.y=Math.max(getH(n.x,n.z),-.4);
     n.cd-=dt;
     if(tgt&&d<2&&n.cd<=0&&n.atk<=0){n.atk=.38;n.hit=false;n.cd=1.1+Math.random()*.5}
-    if(n.atk>0){n.atk-=dt;if(!n.hit&&n.atk<.2){n.hit=true;if(tgt&&Math.hypot(tgt.x-n.x,tgt.z-n.z)<2.5){if(tgt===player){lastHit=n;hurtPlayer(n.hero?16:9)}else{tgt.hp-=n.hero?26:n.kind==='ally'?(feastT>0?31:22):n.fac===st.you?14:9;if(tgt.hp<=0){const h=n.hero||n.mate;if(h)h.d.kills++;if(tgt.hero&&h)sys(h.d.name+' cut down '+tgt.hero.d.name);kill(tgt)}}}}}
+    if(n.atk>0){n.atk-=dt;if(!n.hit&&n.atk<.2){n.hit=true;if(tgt&&Math.hypot(tgt.x-n.x,tgt.z-n.z)<2.5){if(tgt===player){lastHit=n;hurtPlayer(n.hero?16:9)}else if(!tgt.ghost){tgt.hp-=n.hero?26:n.kind==='ally'?(feastT>0?31:22):n.fac===st.you?14:9;if(tgt.hp<=0){const h=n.hero||n.mate;if(h)h.d.kills++;if(tgt.hero&&h)sys(h.d.name+' cut down '+tgt.hero.d.name);kill(tgt)}}}}}
     if((n.fac===st.you||n.hero)&&!n.eng&&n.hp<n.max)n.hp=Math.min(n.max,n.hp+dt*(n.hero?5:2));
     animate(n,dt,spd>.5,spd*.8);
     if(n.working){const w=Math.sin(ptime*3.4+n.ph0);if(n.civ.role==='farmer'){n.m.aR.rotation.x=-1+w*.8;n.m.aL.rotation.x=-1+w*.8}else{n.m.aR.rotation.x=-1.25+w*.05;n.m.aL.rotation.x=-.9}}
@@ -850,7 +856,7 @@ function update(dt){
   st.raidIn-=dt;st.expandIn-=dt;
   const slow=st.mp&&st.mp.riv?1.6:1;
   if(st.raidIn<=0){st.raidIn=(110+Math.random()*60)*slow;warOnYou()}
-  if(st.expandIn<=0){st.expandIn=(120+Math.random()*60)*slow;warExpand()}
+  if(st.expandIn<=0){st.expandIn=(120+Math.random()*60)*slow;if(!net||net.host)warExpand()}
   const wb=bands.find(b=>b.vsYou&&!b.dissolve);
   if(!st.raid&&wb&&wb.lead){const t=S[wb.target],d=Math.round(Math.hypot(wb.lead.x-t.x,wb.lead.z-t.z));$('raid').style.display='block';$('raid').innerHTML='';const b=document.createElement('b');b.textContent=wb.hero?wb.hero.d.name+'\'s '+F[wb.fac].name+' warband':F[wb.fac].name+' war band';$('raid').append(b,document.createTextNode(' '+(wb.bySea?'sailing for ':'marching on ')+t.name+', '+d+' m away, '+wb.members.filter(n=>!n.dead).length+' warriors'))}
   else if(!st.raid)$('raid').style.display='none';
@@ -858,7 +864,7 @@ function update(dt){
     const r=st.raid,s=S[r.s];r.t-=dt;const left=npcs.filter(n=>n.kind==='raid'&&n.home===r.s&&!n.dead).length;
     $('raid').style.display='block';$('raid').innerHTML='';const b=document.createElement('b');b.textContent='Raid on '+s.name;$('raid').append(b,document.createTextNode(' '+left+' raiders, '+Math.ceil(r.t)+'s'));
     if(!left){st.raid=null;$('raid').style.display='none';toast(s.name+' holds','The raiders are cut down. The '+F[r.f].name+' will think twice.');save()}
-    else if(r.t<=0){st.raid=null;$('raid').style.display='none';st.owners[r.s]=r.f;st.gar[r.s]=left;s.spawned=true;npcs.forEach(n=>{if(n.kind==='raid'&&n.home===r.s){if(n.hero)heroRaidWon(n);else n.kind='def'}});st.gar[r.s]=npcs.filter(n=>n.kind==='def'&&n.home===r.s&&!n.dead).length;flags();hud();toast((r.hero?r.hero+' and the ':'The ')+F[r.f].name+' take '+s.name,'Win it back from their garrison.');save()}
+    else if(r.t<=0){st.raid=null;$('raid').style.display='none';setOwner(r.s,r.f,r.hero||'');st.gar[r.s]=left;s.spawned=true;npcs.forEach(n=>{if(n.kind==='raid'&&n.home===r.s){if(n.hero)heroRaidWon(n);else n.kind='def'}});st.gar[r.s]=npcs.filter(n=>n.kind==='def'&&n.home===r.s&&!n.dead).length;flags();hud();toast((r.hero?r.hero+' and the ':'The ')+F[r.f].name+' take '+s.name,'Win it back from their garrison.');save()}
   }
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0}
   saveT+=dt;if(saveT>8){saveT=0;save()}
@@ -874,7 +880,7 @@ function kill(n){if(n.dead)return;n.dead=true;n.deadT=0;if(n.hero)heroDown(n.her
   if(n.role==='merchant'&&n.band){const b=n.band;b.dissolve=true;
     if(b.robbed){st.silver+=b.cargo;let extra='';if(b.item){const k=Math.min(PACKMAX-(st.pack[b.item]||0),3);if(k>0){st.pack[b.item]=(st.pack[b.item]||0)+k;extra=' and '+k+' '+PV.find(v=>v.k===b.item).n.toLowerCase()}}
       toast('You take the '+b.goods,'+'+b.cargo+' silver'+extra+'. Infamy '+st.infamy+': markets charge you '+st.infamy*10+'% more.');hud();save()}
-    else if(Math.hypot(n.x-player.x,n.z-player.z)<70)toast('Outlaws cut down '+b.name,'The '+b.goods+' are lost.')}if(n.fac!==st.you&&Math.hypot(n.x-player.x,n.z-player.z)<60)earn((n.kind==='raid'?4:2)+(Math.random()*4|0),'loot');if(n.kind==='ally'){st.followers=Math.max(0,st.followers-1);hud()}}
+    else if(Math.hypot(n.x-player.x,n.z-player.z)<70)toast('Outlaws cut down '+b.name,'The '+b.goods+' are lost.')}if(!suppressLoot&&n.fac!==st.you&&Math.hypot(n.x-player.x,n.z-player.z)<60)earn((n.kind==='raid'?4:2)+(Math.random()*4|0),'loot');if(n.kind==='ally'){st.followers=Math.max(0,st.followers-1);hud()}}
 
 // ---------- other players (AI) ----------
 const HN={E:['Wulfric_88','Aethelwolf','LeofricTheBold','xX_Eadric_Xx','Oswald2008','Cuthred_TV','ShieldWallSteve','SeaxAppeal','GodwinGG','Hild_the_Wise','Edmund_irl','BedeReader'],V:['BjornToRun','xX_Ragnar_Xx','AxeMeAnything','Ulfberht99','Skaldbrother','FreyaFan','Thorsday','IvarNoBones','Leif_Me_Alone','Valhalla_Gal']};
@@ -935,7 +941,7 @@ function renderChat(){
     if(c.who){const b=document.createElement('b');b.style.color=c.col;b.textContent=c.who+': ';d.appendChild(b)}
     d.appendChild(document.createTextNode(c.text));d.style.opacity=chatOpen?1:Math.min(1,c.t/2);L.appendChild(d)}
 }
-function heroLine(h,text){addLine((h.d.team?'':'['+F[h.d.fac].name+'] ')+h.d.name,F[h.d.fac].col,text)}
+function heroLine(h,text){if(net&&net.host){net.hc.push({k:++net.hck,w:h.d.name,f:h.d.fac,t:text});net.hc=net.hc.slice(-4)}addLine((h.d.team?'':'['+F[h.d.fac].name+'] ')+h.d.name,F[h.d.fac].col,text)}
 function openChat(){if(mode!=='play')return;chatOpen=true;keys={};touchMove={x:0,y:0};const I=$('chatIn');I.classList.remove('hide');I.value='';I.focus();renderChat()}
 function closeChat(){chatOpen=false;const I=$('chatIn');I.blur();I.classList.add('hide');renderChat()}
 $('chatIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){const t=$('chatIn').value.trim();closeChat();if(t)said(t)}else if(e.key==='Escape')closeChat()});
@@ -944,6 +950,7 @@ $('chatBar').addEventListener('click',e=>{const b=e.target.closest('button');if(
   if(c==='follow')toggleFollow();else if(c==='chat')openChat();else if(c==='sb'){sbPin=!sbPin;sbOn=sbPin;$('sb').style.display=sbOn?'block':'none';if(sbOn)renderSb();b.classList.toggle('on',sbPin)}});
 function said(text){
   addLine('You',F[st.you].col,text);
+  if(net){net.ch.push({k:++net.chk,t:text.slice(0,100)});net.ch=net.ch.slice(-3);net.r.presence({ch:net.ch}).catch(()=>{})}
   const t=text.toLowerCase(),team=heroes.filter(h=>h.d.team&&!h.d.out),named=heroes.filter(h=>t.includes(h.d.name.toLowerCase().replace(/^xx_/,'').slice(0,4)));
   const tn=named.filter(h=>h.d.team),to=tn.length?tn:team,one=to[Math.random()*to.length|0];
   const place=S.find(s=>t.includes(s.name.toLowerCase().slice(0,5)));
@@ -964,7 +971,8 @@ function toggleFollow(){if(mode!=='play')return;const team=heroes.filter(h=>h.d.
   const ls=mix(on?'follow':'auto');team.forEach((h,k)=>{h.mode=on?'follow':'auto';h.task=null;h.order=null;h.helpT=0;say(h,ls[k%ls.length],{},.7+k*.8)});syncFollowBtn()}
 function syncFollowBtn(){const on=heroes.some(h=>h.d.team&&h.mode==='follow');$('cFollow').classList.toggle('on',on);$('cFollow').textContent=on?'Spread out':'Follow me'}
 function teamCheer(s){const t=heroes.filter(h=>h.d.team&&h.npc);if(t.length&&Math.random()<.75)say(t[Math.random()*t.length|0],pickL('youtake'),{p:s.name},1+Math.random()*2)}
-function youFell(){const k=lastHit&&!lastHit.dead?(lastHit.hero||lastHit.mate):null;
+function youFell(){if(lastHit&&lastHit.ghost){sys(lastHit.nm+' cut you down');if(net&&!lastHit.gh){net.kb={p:lastHit.peer,k:++net.kbk};net.r.presence({kb:net.kb}).catch(()=>{})}lastHit=null}
+  const k=lastHit&&!lastHit.dead?(lastHit.hero||lastHit.mate):null;
   if(k&&!k.d.team){k.d.kills++;sys(k.d.name+' cut you down');say(k,pickL('rkill'),{},1.2)}
   const t=heroes.filter(h=>h.d.team&&h.npc);if(t.length)say(t[Math.random()*t.length|0],pickL('youdie'),{},1.5+Math.random()*2);lastHit=null}
 function heroDown(h){
@@ -1023,8 +1031,8 @@ function heroRaidWon(n){const h=n.hero,d=h.d,i=n.home;n.kind='band';n.home=-1;he
 function heroTake(h,i){
   const s=S[i],d=h.d,alive=h.band?h.band.members.filter(m=>!m.dead&&!m.gone).length:1;
   if(s.spawned)despawn(i);s.prog=0;
-  if(d.team){st.owners[i]=st.you;st.gar[i]=0;flags();hud();toast(d.name+' takes '+s.name,'A '+TYPE[s.type]+' for the '+F[st.you].name+'. Its tribute is yours.');say(h,pickL('take'),{p:s.name},.4);checkWin();save()}
-  else{st.owners[i]=d.fac;st.gar[i]=Math.min(GAR[s.type]+1,Math.max(2,alive));flags();hud();sys(d.name+' took '+s.name+' for the '+F[d.fac].name);if(Math.random()<.6)say(h,pickL('rtake'),{p:s.name,f:F[d.fac].name},.8)}
+  if(d.team){setOwner(i,st.you,d.name);st.gar[i]=0;flags();hud();toast(d.name+' takes '+s.name,'A '+TYPE[s.type]+' for the '+F[st.you].name+'. Its tribute is yours.');say(h,pickL('take'),{p:s.name},.4);checkWin();save()}
+  else{setOwner(i,d.fac,d.name);st.gar[i]=Math.min(GAR[s.type]+1,Math.max(2,alive));flags();hud();sys(d.name+' took '+s.name+' for the '+F[d.fac].name);if(Math.random()<.6)say(h,pickL('rtake'),{p:s.name,f:F[d.fac].name},.8)}
   d.caps++;d.men=Math.min(7,d.men+2);for(let k=0;k<2;k++)if(h.band)addMate(h,h.npc.x,h.npc.z);
   h.task={k:'rest',i,t:45+Math.random()*30,here:true};h.band.pts=[[s.x+4,s.z+4]];h.band.idx=0;
 }
@@ -1104,17 +1112,178 @@ function heroTick(dt){
 function renderSb(){
   if(!sbOn){$('sb').style.display='none';return}
   const cnt={};st.owners.forEach(o=>cnt[o]=(cnt[o]||0)+1);
-  const rows=[{name:'You',fac:st.you,team:true,caps:st.caps||0,kills:st.kills||0,deaths:st.deaths||0,men:npcs.filter(n=>n.kind==='ally'&&!n.dead).length,doing:player.sail?'At sea':'Playing',me:true}]
-    .concat(heroes.map(h=>({name:h.d.name,fac:h.d.fac,team:h.d.team,caps:h.d.caps,kills:h.d.kills,deaths:h.d.deaths,men:h.band?h.band.members.filter(m=>!m.dead&&m!==h.npc).length:0,doing:heroDoing(h)})));
+  const rows=[{name:net?myNick+' (you)':'You',fac:st.you,team:true,caps:st.caps||0,kills:st.kills||0,deaths:st.deaths||0,men:npcs.filter(n=>n.kind==='ally'&&!n.dead).length,doing:player.sail?'At sea':'Playing',me:true}]
+    .concat(netRows()).concat(heroes.map(h=>({name:h.d.name,fac:h.d.fac,team:h.d.team,caps:h.d.caps,kills:h.d.kills,deaths:h.d.deaths,men:h.band?h.band.members.filter(m=>!m.dead&&m!==h.npc).length:0,doing:heroDoing(h)})));
   rows.sort((a,b)=>(a.team===b.team?0:a.team?-1:1)||(a.fac<b.fac?-1:a.fac>b.fac?1:0)||b.caps-a.caps);
-  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  $('sb').innerHTML='<h3>Players</h3><div class="lands">'+MAIN.map(f=>'<span style="color:'+F[f].col+'"><b>'+F[f].name+'</b> '+(cnt[f]||0)+' settlements</span>').join('')+'<span>Others '+S.filter((_,i)=>!MAIN.includes(st.owners[i])).length+'</span></div>'+
+  $('sb').innerHTML='<h3>Players'+(net?' on server “'+esc(net.name)+'”':'')+'</h3><div class="lands">'+MAIN.map(f=>'<span style="color:'+F[f].col+'"><b>'+F[f].name+'</b> '+(cnt[f]||0)+' settlements</span>').join('')+'<span>Others '+S.filter((_,i)=>!MAIN.includes(st.owners[i])).length+'</span></div>'+
     '<table><tr><th>Player</th><th>People</th><th class="n">Taken</th><th class="n">Kills</th><th class="n">Deaths</th><th class="n">Warband</th><th>Doing</th></tr>'+
-    rows.map(r=>'<tr'+(r.me?' class="me"':'')+'><td><b style="color:'+F[r.fac].col+'">'+esc(r.name)+'</b></td><td>'+F[r.fac].name+(r.team&&!r.me?' (team)':'')+'</td><td class="n">'+r.caps+'</td><td class="n">'+r.kills+'</td><td class="n">'+r.deaths+'</td><td class="n">'+r.men+'</td><td>'+esc(r.doing)+'</td></tr>').join('')+'</table>'+
+    rows.map(r=>'<tr'+(r.me?' class="me"':'')+'><td><b style="color:'+F[r.fac].col+'">'+esc(r.name)+'</b>'+(r.human?' <small>(player)</small>':r.me?'':' <small>(AI)</small>')+'</td><td>'+F[r.fac].name+(r.team&&!r.me?' (team)':'')+'</td><td class="n">'+r.caps+'</td><td class="n">'+r.kills+'</td><td class="n">'+r.deaths+'</td><td class="n">'+r.men+'</td><td>'+esc(r.doing)+'</td></tr>').join('')+'</table>'+
     '<p class="small" style="margin:8px 0 0">'+(document.body.classList.contains('touch')?'Tap Scores to close.':'Release Tab to close.')+'</p>';
   $('sb').style.display='block';
 }
 setInterval(()=>{if(sbOn&&mode==='play')renderSb()},1000);
+
+// ---------- online play: everyone who has this game open, on a named server ----------
+let room=null,net=null,netT=0,suppressLoot=false,onlineSet={on:false,srv:'main'};
+const ghosts=new Map(),servers=new Map();
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nickOK=t=>String(t==null?'':t).replace(/[^A-Za-z0-9 _.'-]/g,'').trim().slice(0,16);
+const srvOK=t=>String(t==null?'':t).toLowerCase().replace(/[^a-z0-9-]/g,'-').replace(/^-+|-+$/g,'').slice(0,20);
+let myNick=nickOK(localStorage.getItem('lss-nick'))||('Player'+(1000+Math.random()*9000|0));
+(async()=>{try{const r=await window.claude?.use?.('room');if(!r)return;room=r;
+  room.onPeers(()=>{lobbyScan();if(mode==='pick')renderServers()},()=>{});room.presence({lob:{s:null}}).catch(()=>{});if(mode==='pick')renderOnline()}catch(e){}})();
+function lobbyScan(){servers.clear();for(const p of room.peers()){const v=p.presence&&p.presence.lob&&p.presence.lob.s;if(typeof v==='string'&&v===srvOK(v)&&v)servers.set(v,(servers.get(v)||0)+1)}}
+const num=(v,lo,hi,d)=>typeof v==='number'&&Number.isFinite(v)?Math.max(lo,Math.min(hi,v)):d;
+const ghostList=()=>{const a=[];for(const g of ghosts.values())if(!g.sail&&!g.down)a.push(g);return a};
+const gearKey=()=>[st.gear.w,st.gear.s,st.gear.a,st.gear.h].join('.');
+function parseGear(k){const p=String(k||'').split('.');return{w:WP[p[0]]?p[0]:'seax',s:num(+p[1],0,SHD.length-1,0)|0,a:num(+p[2],0,ARM.length-1,0)|0,h:num(+p[3],0,HLM.length-1,0)|0}}
+function onlineLabel(){const L=document.createElement('div');L.className='lab hl';L.style.display='none';L.innerHTML='<div></div><small></small><span class="hb"><i></i></span>';$('labels').appendChild(L);return L}
+function dropGhost(key){const g=ghosts.get(key);if(!g)return;scene.remove(g.m.g);if(g.boat)scene.remove(g.boat);g.lab.remove();ghosts.delete(key)}
+function ghostSet(key,o){
+  // o: {nm,fac,gear(object)|gi(hero gear index),x,z,y,a,mv,sail,hp,max,as,peer,gh}
+  let g=ghosts.get(key);const gk=o.gh?'h'+o.gi:gearKeyOf(o.gear);
+  if(g&&(g.fac!==o.fac||g.gk!==gk)){dropGhost(key);g=null}
+  if(!g){const gear=o.gh?HGEAR[o.gi]:o.gear;g={key,ghost:true,gh:!!o.gh,peer:o.peer,fac:o.fac,gk,w:gear.w,m:warrior(o.fac,o.fac==='V',gear),x:o.x,z:o.z,y:o.y,a:o.a,phase:0,atk:0,as:o.as,lab:onlineLabel()};
+    g.boat=longship(F[o.fac].col);g.boat.visible=false;scene.add(g.boat);ghosts.set(key,g)}
+  if(Math.hypot(o.x-g.x,o.z-g.z)>30){g.x=o.x;g.z=o.z}
+  Object.assign(g,{nm:o.nm,tx:o.x,tz:o.z,ty:o.y,ta:o.a,mv:o.mv,sail:!!o.sail,hp:o.hp,max:o.max,seen:performance.now(),stats:o.stats,doing:o.doing});
+  if(o.as>g.as){g.as=o.as;g.atk=.38;ghostSwing(g)}else if(o.as<g.as)g.as=o.as;
+  return g;
+}
+function gearKeyOf(g){return [g.w,g.s,g.a,g.h].join('.')}
+function ghostSwing(g){
+  if(!st||!player)return;const r=(g.gh?2.6:WP[g.w].r)+.8,fx=Math.sin(g.a),fz=Math.cos(g.a),mult=g.fac==='V'?1.25:1;
+  const inArc=(x,z)=>{const dx=x-g.x,dz=z-g.z,d=Math.hypot(dx,dz);return d<=r&&((dx*fx+dz*fz)/(d||1)>=.1||d<=1.2)};
+  if(mode==='play'&&g.fac!==st.you&&!player.sail&&inArc(player.x,player.z)){lastHit=g;hurtPlayer(g.gh?16:Math.round(18*WP[g.w].d*mult))}
+  suppressLoot=true;
+  for(const n of npcs){if(n.dead||n.fac===g.fac||n.kind==='civ'||n.peace||n.role==='merchant')continue;
+    if(inArc(n.x,n.z)){n.hp-=g.gh?26:34*WP[g.w].d*mult;n.flash=.15;if(n.hp<=0)kill(n)}}
+  suppressLoot=false;
+}
+function setOwner(i,f,by){
+  st.owners[i]=f;if(!net)return;
+  if(net.host){net.v=Date.now();net.wDirty=true;pushEv(i,f,by)}
+  else{net.claims.push({k:++net.ck,t:Date.now(),i,f,by:nickOK(by)});net.claims=net.claims.slice(-6);net.pend[i]={f,t:st.time};net.r.presence({cl:net.claims}).catch(()=>{})}
+}
+function pushEv(i,f,by){net.ev.push({k:++net.evk,i,f,by:nickOK(by)});net.ev=net.ev.slice(-6)}
+function announce(e,was){
+  const s=S[e.i],who=e.by||F[e.f].name;
+  if(e.f===st.you&&e.by)toast(e.by+' takes '+s.name,'A '+TYPE[s.type]+' for the '+F[st.you].name+'. Its tribute is yours.');
+  else if(was===st.you&&e.f!==st.you)toast(s.name+' has fallen to the '+F[e.f].name,(e.by?e.by+' took it. ':'')+'Win it back.');
+  sys(who+' took '+s.name+' for the '+F[e.f].name);
+}
+async function goOnline(name){
+  leaveOnline();if(!room)return;let r;
+  try{r=await room.join('srv-'+name)}catch(e){toast('Could not reach server '+name,'Playing offline for now.');return}
+  net={r,name,host:null,hostPeer:null,myPeer:null,since:Date.now(),joinT:performance.now(),v:Date.now(),lastV:null,synced:false,ev:[],evk:Date.now(),seenEv:0,
+    claims:[],ck:0,pend:{},seenCl:{},ch:[],chk:0,seenCh:{},kb:null,kbk:0,seenKb:{},hc:[],hck:0,seenHc:0,as:0,wDirty:true,wT:0,electT:0,lx:player.x,lz:player.z};
+  room.presence({lob:{s:name}}).catch(()=>{});
+  net.unsub=r.onPeers(onNetPeers,()=>{});
+  r.presence({since:net.since,nm:myNick,f:st.you,cl:[],ch:[],kb:null}).catch(()=>{});
+  sys('You joined server “'+name+'” as '+myNick);hud();
+}
+function leaveOnline(){
+  if(!net)return;try{net.unsub&&net.unsub()}catch(e){}net.r.leave().catch(()=>{});[...ghosts.keys()].forEach(dropGhost);net=null;
+  if(room)room.presence({lob:{s:null}}).catch(()=>{});
+}
+function heroesOff(){heroes.forEach(h=>{if(h.band)h.band.members.forEach(removeNpc);if(h.npc)removeNpc(h.npc);h.lab.remove()});heroes=[];npcs=npcs.filter(n=>!n.gone);$('cFollow').classList.add('hide')}
+function electHost(){
+  if(!net)return;const ps=net.r.peers();let h=null;
+  for(const p of ps){if(p.sameTab)net.myPeer=p.peer;if(p.kind!=='viewer'||!p.presence||typeof p.presence.since!=='number'||!MAIN.includes(p.presence.f))continue;
+    if(!h||p.presence.since<h.presence.since||p.presence.since===h.presence.since&&p.peer<h.peer)h=p}
+  const am=!h||h.sameTab;net.hostPeer=h?h.peer:net.myPeer;
+  if(am!==net.host){net.host=am;
+    if(am){net.v=Date.now();net.wDirty=true;net.evk=Math.max(net.evk,net.seenEv)+1;sys('You are hosting the world on this server');if(!heroes.length){st.heroes=null;initHeroes()}[...ghosts.keys()].filter(k=>k.startsWith('h:')).forEach(dropGhost)}
+    else{heroesOff();sys('Joined the world hosted by '+(nickOK(h.presence.nm)||'another player'))}}
+}
+function onNetPeers(ch){
+  if(!net||!st)return;
+  for(const p of ch.left){dropGhost('p:'+p.peer)}
+  if(performance.now()-net.joinT>2500||ch.peers.some(p=>!p.sameTab&&p.presence&&p.presence.w))electHost();
+  const list=ch.joined.concat(ch.updated);
+  if(net.hostPeer&&!net.host&&!list.some(p=>p.peer===net.hostPeer)){const hp=ch.peers.find(p=>p.peer===net.hostPeer);if(hp)list.push(hp)}
+  for(const p of list){if(p.sameTab||p.kind!=='viewer')continue;const P=p.presence||{},nm=nickOK(P.nm)||'Someone';
+    const fac=MAIN.includes(P.f)?P.f:null;
+    if(fac&&Array.isArray(P.p)&&P.p.length>=8){const a=P.p;
+      ghostSet('p:'+p.peer,{peer:p.peer,nm,fac,gear:parseGear(P.g),x:num(a[0],-400,400,0),z:num(a[1],-500,500,0),y:num(a[2],-5,80,0),a:num(a[3],-1e3,1e3,0),mv:num(a[4],0,2,0)|0,sail:a[5]===1,hp:num(a[6],0,999,100),max:num(a[7],1,999,100),as:num(P.as,0,1e9,0),
+        stats:Array.isArray(P.sc)?P.sc.map(v=>num(v,0,1e6,0)|0):[0,0,0,0]})}
+    else dropGhost('p:'+p.peer);
+    if(Array.isArray(P.ch))for(const c of P.ch){if(!c||!(c.k>(net.seenCh[p.peer]||0)))continue;net.seenCh[p.peer]=c.k;if(typeof c.t==='string'&&fac)addLine(nm,F[fac].col,c.t.slice(0,100))}
+    if(P.kb&&P.kb.p===net.myPeer&&P.kb.k>(net.seenKb[p.peer]||0)){net.seenKb[p.peer]=P.kb.k;st.kills=(st.kills||0)+1;sys('You cut down '+nm)}
+    if(net.host&&Array.isArray(P.cl))for(const c of P.cl){if(!c||!(c.k>(net.seenCl[p.peer]||0)))continue;net.seenCl[p.peer]=c.k;
+      if(!(c.i>=0&&c.i<S.length)||!F[c.f]||typeof c.t!=='number'||Math.abs(Date.now()-c.t)>20000)continue;
+      if(st.owners[c.i]!==c.f){const was=st.owners[c.i];st.owners[c.i]=c.f;if(S[c.i].spawned)despawn(c.i);S[c.i].prog=0;st.gar[c.i]=MAIN.includes(c.f)?(c.f===st.you?0:2):GAR[S[c.i].type];
+        flags();hud();net.v=Date.now();net.wDirty=true;const by=nickOK(c.by)||(c.by?'':'');pushEv(c.i,c.f,by||(c.f===fac?nm:''));announce({i:c.i,f:c.f,by:by||(c.f===fac?nm:'')},was)}}
+    if(p.peer===net.hostPeer&&!net.host){applyWorld(P.w);heroGhosts(P.hs);
+      if(Array.isArray(P.hc))for(const c of P.hc){if(!c||!(c.k>net.seenHc))continue;net.seenHc=c.k;if(typeof c.t==='string'&&MAIN.includes(c.f))addLine((c.f===st.you?'':'['+F[c.f].name+'] ')+nickOK(c.w),F[c.f].col,c.t.slice(0,100))}}
+  }
+}
+function applyWorld(w){
+  if(!w||typeof w.o!=='string'||w.o.length!==S.length||w.v===net.lastV)return;
+  const first=!net.synced;net.synced=true;net.lastV=w.v;let changed=false;const prev=st.owners.slice();
+  for(let i=0;i<S.length;i++){const f=w.o[i];if(!F[f])continue;const pd=net.pend[i];
+    if(pd&&!first&&st.time-pd.t<8&&pd.f!==f)continue;if(pd)delete net.pend[i];
+    if(st.owners[i]!==f){st.owners[i]=f;changed=true;if(S[i].spawned)despawn(i);S[i].prog=0;if(typeof w.g==='string'){const g=+w.g[i];if(g>=0&&g<=9)st.gar[i]=g}}
+    else if(first&&typeof w.g==='string'&&!S[i].spawned){const g=+w.g[i];if(g>=0&&g<=9)st.gar[i]=g}}
+  if(changed){flags();hud()}
+  if(Array.isArray(w.ev))for(const e of w.ev){if(!e||!(e.k>net.seenEv))continue;net.seenEv=e.k;if(first||!(e.i>=0&&e.i<S.length)||!F[e.f])continue;
+    if(e.by===myNick&&e.f===st.you)continue;announce({i:e.i,f:e.f,by:nickOK(e.by)},prev[e.i])}
+  if(first){toast('Joined the world on server “'+net.name+'”','The map now matches everyone else\'s. '+st.owners.filter(o=>o===st.you).length+' settlements fly the '+F[st.you].name+' banner.');checkWin()}
+}
+function heroGhosts(hs){
+  if(!Array.isArray(hs))return;const keep=new Set();
+  for(const a of hs.slice(0,12)){if(!Array.isArray(a)||a.length<15||!MAIN.includes(a[1]))continue;const key='h:'+nickOK(a[0]);keep.add(key);
+    ghostSet(key,{gh:true,nm:nickOK(a[0]),fac:a[1],gi:num(a[2],0,HGEAR.length-1,0)|0,x:num(a[3],-400,400,0),z:num(a[4],-500,500,0),y:num(a[5],-5,80,0),a:num(a[6],-1e3,1e3,0),mv:num(a[7],0,2,0)|0,sail:false,hp:num(a[8],0,999,100),max:num(a[9],1,999,170),as:num(a[10],0,1e9,0),
+      stats:[num(a[11],0,1e6,0)|0,num(a[12],0,1e6,0)|0,num(a[13],0,1e6,0)|0,num(a[14],0,99,0)|0],doing:typeof a[15]==='string'?a[15].slice(0,60):''})}
+  for(const k of [...ghosts.keys()])if(k.startsWith('h:')&&!keep.has(k))dropGhost(k);
+}
+function netTick(dt){
+  if(!net)return;
+  for(const g of ghosts.values()){const t=Math.min(1,dt*10);const ox=g.x,oz=g.z;g.x+=(g.tx-g.x)*t;g.z+=(g.tz-g.z)*t;g.a+=angTo(g.a,g.ta)*t;
+    g.y=g.sail?-.25:Math.max(getH(g.x,g.z),g.ty-3);if(g.atk>0)g.atk-=dt;animate(g,dt,g.mv>0&&!g.sail,g.mv===2?8:5);
+    const far=Math.hypot(g.x-player.x,g.z-player.z)>200;g.m.g.visible=!far;g.boat.visible=g.sail&&!far;if(g.sail){g.boat.position.set(g.x,-.15,g.z);g.boat.rotation.y=g.a}
+    if(performance.now()-g.seen>15000&&g.key.startsWith('p:'))g.m.g.visible=false}
+  net.electT-=dt;if(net.electT<=0){net.electT=1;if(performance.now()-net.joinT>2500)electHost()}
+  netT-=dt;if(netT>0)return;netT=.1;
+  const sp=Math.hypot(player.x-net.lx,player.z-net.lz)/.1;net.lx=player.x;net.lz=player.z;
+  const r2=v=>Math.round(v*100)/100,patch={p:[r2(player.x),r2(player.z),r2(player.y),r2(player.a),sp>9?2:sp>.8?1:0,player.sail?1:0,Math.max(0,Math.round(player.hp)),pMax()],g:gearKey(),as:net.as,f:st.you,nm:myNick,
+    sc:[st.caps||0,st.kills||0,st.deaths||0,npcs.filter(n=>n.kind==='ally'&&!n.dead).length]};
+  if(net.host){net.wT-=.1;if(net.wDirty||net.wT<=0){net.wDirty=false;net.wT=3;patch.w={v:net.v,o:st.owners.join(''),g:st.gar.map(x=>Math.max(0,Math.min(9,x|0))).join(''),ev:net.ev}}
+    patch.hs=heroes.filter(h=>h.npc&&!h.npc.dead).map(h=>{const n=h.npc;return[h.d.name,h.d.fac,h.d.gear,r2(n.x),r2(n.z),r2(n.y),r2(n.a),n.atk>0||n.eng?1:(Math.hypot(n.x-(h.px||n.x),n.z-(h.pz||n.z))>.2?1:0),Math.round(n.hp),n.max,(h.as=(h.as||0)+(n.atk>.3&&!h.swung?1:0)),h.d.caps,h.d.kills,h.d.deaths,h.band?h.band.members.filter(m=>!m.dead&&m!==n).length:0,heroDoing(h).slice(0,60)]});
+    heroes.forEach(h=>{if(h.npc){h.swung=h.npc.atk>.3;h.px=h.npc.x;h.pz=h.npc.z}});
+    patch.hc=net.hc}
+  net.r.presence(patch).catch(()=>{});
+}
+function netRows(){
+  const out=[];for(const g of ghosts.values()){const s=g.stats||[0,0,0,0];out.push({name:g.nm,fac:g.fac,team:g.fac===st.you,human:!g.gh,caps:s[0],kills:s[1],deaths:s[2],men:s[3],doing:g.gh?(g.doing||'Playing'):(g.sail?'At sea':'Playing')})}
+  return out;
+}
+function glabels(){
+  for(const g of ghosts.values()){const L=g.lab;
+    if(mode!=='play'||!g.m.g.visible){L.style.display='none';continue}
+    const d=Math.hypot(g.x-camera.position.x,g.z-camera.position.z);if(d>130){L.style.display='none';continue}
+    v3.set(g.x,g.y+2.75,g.z).project(camera);if(v3.z>1){L.style.display='none';continue}
+    L.style.display='block';L.style.left=(v3.x*.5+.5)*innerWidth+'px';L.style.top=(-v3.y*.5+.5)*innerHeight+'px';L.style.color='#f4f1e8';L.style.boxShadow='inset 0 -3px 0 '+F[g.fac].col;L.style.opacity=Math.min(1,(130-d)/30);
+    L.children[0].textContent=g.nm;L.children[1].textContent=(g.gh?(g.fac===st.you?'AI teammate':'AI rival, '+F[g.fac].name):(g.fac===st.you?'Player, your team':'Player, '+F[g.fac].name));L.children[2].firstChild.style.width=Math.max(0,g.hp/g.max*100)+'%'}
+}
+function renderOnline(){
+  const el=$('onl');if(!el)return;
+  if(!room){el.innerHTML='';return}
+  el.innerHTML='<div class="opts"><div><span>Play</span><div class="seg" data-o="on"><button type="button" data-v="0"'+(onlineSet.on?'':' class="on"')+'>Offline</button><button type="button" data-v="1"'+(onlineSet.on?' class="on"':'')+'>Online with friends</button></div></div>'+
+    (onlineSet.on?'<div><span>Your name</span><input id="nickIn" class="txt" maxlength="16" autocomplete="off"></div><div><span>Server</span><input id="srvIn" class="txt" maxlength="20" autocomplete="off"></div>':'')+'</div>'+
+    (onlineSet.on?'<div id="srvs" class="srvs"></div><p class="small" style="margin:8px 0 0">Friends who open this game and join the same server share one world. Pick your people to join. Players of the same people are a team.</p>':'');
+  el.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{onlineSet.on=b.dataset.v==='1';renderOnline();syncCont()});
+  if(onlineSet.on){const ni=$('nickIn'),si=$('srvIn');ni.value=myNick;si.value=onlineSet.srv;
+    ni.oninput=()=>{const v=nickOK(ni.value);if(v){myNick=v;try{localStorage.setItem('lss-nick',v)}catch(e){}}};
+    si.oninput=()=>{onlineSet.srv=srvOK(si.value)||'main';renderServers()};renderServers()}
+}
+function renderServers(){
+  const el=$('srvs');if(!el||!room)return;lobbyScan();el.innerHTML='';
+  const list=[...servers.entries()].sort((a,b)=>b[1]-a[1]);
+  const lab=document.createElement('span');lab.className='small';lab.textContent=list.length?'Servers with players now:':'Nobody is on a server right now. Start one and tell your friends its name.';el.appendChild(lab);
+  for(const[name,n]of list.slice(0,8)){const b=document.createElement('button');b.type='button';b.className=name===onlineSet.srv?'on':'';b.textContent=name+' · '+n+(n===1?' player':' players');b.onclick=()=>{onlineSet.srv=name;$('srvIn').value=name;renderServers()};el.appendChild(b)}
+}
+function syncCont(){const c=$('cont');if(c)c.parentNode.style.display=onlineSet.on?'none':''}
 
 // ---------- camera, labels, minimap ----------
 const labs=S.map(s=>{const d=document.createElement('div');d.className='lab';const b=document.createElement('div');b.textContent=s.name;const sm=document.createElement('small');d.append(b,sm);$('labels').appendChild(d);return{d,sm}});
@@ -1143,7 +1312,7 @@ function hlabels(){
     L.style.display='block';L.style.left=(v3.x*.5+.5)*innerWidth+'px';L.style.top=(-v3.y*.5+.5)*innerHeight+'px';L.style.color='#f4f1e8';L.style.boxShadow='inset 0 -3px 0 '+F[h.d.fac].col;L.style.opacity=Math.min(1,(110-d)/30);
     L.children[0].textContent=h.d.name;L.children[1].textContent=h.d.team?'Teammate':'Rival, '+F[h.d.fac].name;L.children[2].firstChild.style.width=Math.max(0,n.hp/n.max*100)+'%'}
 }
-function labels(){mlabel();hlabels();
+function labels(){mlabel();hlabels();glabels();
   S.forEach((s,i)=>{const L=labs[i],d=Math.hypot(s.x-camera.position.x,s.z-camera.position.z);
     if(mode==='load'||d>150){L.d.style.display='none';return}
     v3.set(s.x,s.base+13,s.z).project(camera);if(v3.z>1){L.d.style.display='none';return}
@@ -1164,6 +1333,9 @@ function minimap(){
     if(b.vsYou){const t=S[b.target];mx.strokeStyle='rgba(255,107,90,.8)';mx.setLineDash([4*k,4*k]);mx.lineWidth=2*k;mx.beginPath();mx.moveTo(x,z);mx.lineTo(px(t.x),pz(t.z));mx.stroke();mx.setLineDash([])}
     mx.fillStyle=F[b.fac].col;mx.strokeStyle=b.fac===(st&&st.you)?'#fff':'#13232c';mx.lineWidth=2*k;mx.beginPath();mx.moveTo(x,z-6*k);mx.lineTo(x+5*k,z+4*k);mx.lineTo(x-5*k,z+4*k);mx.closePath();mx.fill();mx.stroke()}
   for(const h of heroes){const n=h.npc;if(!n||n.dead)continue;const x=px(n.x),z=pz(n.z);mx.fillStyle=F[h.d.fac].col;mx.strokeStyle=h.d.team?'#fff':'#13232c';mx.lineWidth=2.5*k;mx.beginPath();mx.arc(x,z,7*k,0,7);mx.fill();mx.stroke();mx.fillStyle='#13232c';mx.font='800 '+(9*k)+'px sans-serif';mx.textAlign='center';mx.textBaseline='middle';mx.fillText(h.d.name.replace(/^xX_/,'')[0],x,z+.5*k)}
+  for(const g of ghosts.values()){const x=px(g.x),z=pz(g.z);mx.fillStyle=F[g.fac].col;mx.strokeStyle=g.fac===(st&&st.you)?'#fff':'#13232c';mx.lineWidth=2.5*k;
+    if(g.gh){mx.beginPath();mx.arc(x,z,7*k,0,7);mx.fill();mx.stroke();mx.fillStyle='#13232c';mx.font='800 '+(9*k)+'px sans-serif';mx.textAlign='center';mx.textBaseline='middle';mx.fillText(g.nm.replace(/^xX_/,'')[0],x,z+.5*k)}
+    else{mx.save();mx.translate(x,z);mx.rotate(-g.a+PI);mx.beginPath();mx.moveTo(0,-10*k);mx.lineTo(7*k,7*k);mx.lineTo(-7*k,7*k);mx.closePath();mx.fill();mx.stroke();mx.restore()}}
   if(st&&st.raid){const s=S[st.raid.s];mx.strokeStyle='#ff6b5a';mx.lineWidth=3*k;mx.beginPath();mx.arc(px(s.x),pz(s.z),(14+Math.sin(ptime*6)*4)*k,0,7);mx.stroke()}
   if(player){mx.save();mx.translate(px(player.x),pz(player.z));mx.rotate(-player.a+PI);mx.fillStyle='#fff';mx.strokeStyle='#13232c';mx.lineWidth=2*k;mx.beginPath();mx.moveTo(0,-11*k);mx.lineTo(7*k,8*k);mx.lineTo(-7*k,8*k);mx.closePath();mx.fill();mx.stroke();mx.restore()}
 }
@@ -1276,28 +1448,32 @@ $('dlg').addEventListener('click',e=>{
 // ---------- menus ----------
 function dialog(h){$('dlg').classList.remove('shop');$('dlg').innerHTML=h;$('ov').classList.remove('hidden')}
 function picker(){
-  mode='pick';$('chat').style.display='none';sbOn=sbPin=false;$('sb').style.display='none';heroes.forEach(h=>h.lab.style.display='none');let saved=null;try{saved=JSON.parse(localStorage.getItem('lss-save')||'null')}catch(e){}
+  leaveOnline();mode='pick';$('chat').style.display='none';sbOn=sbPin=false;$('sb').style.display='none';heroes.forEach(h=>h.lab.style.display='none');let saved=null;try{saved=JSON.parse(localStorage.getItem('lss-save')||'null')}catch(e){}
   if(saved&&(!saved.owners||saved.owners.length!==S.length))saved=null;
-  dialog('<h2>Choose your people</h2><p>Walk, ride the waves and fight your way across the island. Defeat a garrison, hold its ground, and the settlement is yours. Every banner on the island can be taken.</p><div class="picks">'+
-   MAIN.map(f=>'<button class="pick" type="button" data-f="'+f+'" style="border-color:'+F[f].col+'"><strong style="color:'+F[f].col+'">'+F[f].name+'</strong><small>Start at '+S[F[f].home].name+'.</small><small>'+F[f].perk+'</small></button>').join('')+'</div>'+
-   '<div class="opts"><div><span>AI teammates on your side</span><div class="seg" data-o="team">'+[0,1,2,3].map(v=>'<button type="button" data-v="'+v+'"'+(mpSet.team===v?' class="on"':'')+'>'+v+'</button>').join('')+'</div></div>'+
+  dialog('<h2>Choose your people</h2><p>Walk, ride the waves and fight your way across the island. Defeat a garrison, hold its ground, and the settlement is yours. Every banner on the island can be taken.</p>'+
+   '<div id="onl"></div><div class="opts" style="margin-bottom:14px"><div><span>AI teammates on your side</span><div class="seg" data-o="team">'+[0,1,2,3].map(v=>'<button type="button" data-v="'+v+'"'+(mpSet.team===v?' class="on"':'')+'>'+v+'</button>').join('')+'</div></div>'+
    '<div><span>AI rival players for each other people</span><div class="seg" data-o="riv">'+[0,1,2].map(v=>'<button type="button" data-v="'+v+'"'+(mpSet.riv===v?' class="on"':'')+'>'+v+'</button>').join('')+'</div></div></div>'+
+   '<div class="picks">'+MAIN.map(f=>'<button class="pick" type="button" data-f="'+f+'" style="border-color:'+F[f].col+'"><strong style="color:'+F[f].col+'">'+F[f].name+'</strong><small>Start at '+S[F[f].home].name+'.</small><small>'+F[f].perk+'</small></button>').join('')+'</div>'+
    (saved?'<div class="btns"><button class="main" type="button" id="cont">Continue as the '+F[saved.you].name+', '+saved.owners.filter(o=>o===saved.you).length+' settlements held</button></div>':''));
-  $('dlg').querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{const o=b.parentNode.dataset.o;mpSet[o]=+b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
-  $('dlg').querySelectorAll('.pick').forEach(b=>b.onclick=()=>{const s=fresh(b.dataset.f);s.mp={team:mpSet.team,riv:mpSet.riv};begin(s)});
+  $('dlg').querySelectorAll('.opts .seg[data-o="team"] button,.opts .seg[data-o="riv"] button').forEach(b=>b.onclick=()=>{const o=b.parentNode.dataset.o;mpSet[o]=+b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
+  $('dlg').querySelectorAll('.pick').forEach(b=>b.onclick=()=>{const f=b.dataset.f;let s=null;
+    if(onlineSet.on&&room){try{s=JSON.parse(localStorage.getItem('lss-online-'+onlineSet.srv)||'null')}catch(e){}if(!s||s.you!==f||!s.owners||s.owners.length!==S.length)s=null}
+    if(!s){s=fresh(f);s.mp={team:mpSet.team,riv:mpSet.riv}}
+    const on=onlineSet.on&&room;begin(s,on);if(on)goOnline(onlineSet.srv)});
   if(saved)$('cont').onclick=()=>begin(saved);
+  renderOnline();syncCont();
 }
-function begin(s){
+function begin(s,online){
   npcs.forEach(removeNpc);npcs=[];S.forEach(x=>{x.spawned=false;x.prog=0});
   S.forEach(x=>{x.civOn=false;x.civs=null});talkTo=null;
   bands.forEach(b=>b.mule&&scene.remove(b.mule));bands=[];boats.forEach(o=>scene.remove(o.m));boats=[];patrolT=3;
   st=s;st.raid=null;if(st.silver==null){st.silver=30;st.gear={w:st.you==='V'?'hand':'seax',s:0,a:0,h:0};st.pack={bread:2,ale:1};st.tribIn=45}feastT=0;makePlayer();flags();syncFollowers();hud();
   player.a=0;yaw=PI;mode='play';$('ov').classList.add('hidden');initHeroes();
-  toast('The saga begins at '+S[F[st.you].home].name,'Find a banner that is not yours and take it.');save();
+  if(!online){toast('The saga begins at '+S[F[st.you].home].name,'Find a banner that is not yours and take it.');save()}
 }
 function menu(){if(mode!=='play')return;mode='menu';
   dialog('<h2>Paused</h2><p>'+F[st.you].perk+'</p><div class="opts" style="margin:0 0 6px"><div><span>AI teammates on your side</span><div class="seg" data-o="team">'+[0,1,2,3].map(v=>'<button type="button" data-v="'+v+'"'+(st.mp.team===v?' class="on"':'')+'>'+v+'</button>').join('')+'</div></div>'+
-   '<div><span>AI rival players for each other people</span><div class="seg" data-o="riv">'+[0,1,2].map(v=>'<button type="button" data-v="'+v+'"'+(st.mp.riv===v?' class="on"':'')+'>'+v+'</button>').join('')+'</div></div></div><p class="small">Changing players replaces everyone in the game with fresh players.</p><div class="btns"><button class="main" id="rs" type="button">Resume</button><button id="ng" type="button">New saga</button></div>');
+   '<div><span>AI rival players for each other people</span><div class="seg" data-o="riv">'+[0,1,2].map(v=>'<button type="button" data-v="'+v+'"'+(st.mp.riv===v?' class="on"':'')+'>'+v+'</button>').join('')+'</div></div></div><p class="small">Changing players replaces everyone in the game with fresh players.'+(net?' Online, AI players are run by the world\'s host.':'')+'</p>'+(net?'<p class="small">Online on server \u201c'+esc(net.name)+'\u201d as '+esc(myNick)+', with '+[...ghosts.values()].filter(g=>!g.gh).length+' other '+([...ghosts.values()].filter(g=>!g.gh).length===1?'player':'players')+'.'+(net.host?' You are hosting the world.':'')+'</p>':'')+'<div class="btns"><button class="main" id="rs" type="button">Resume</button><button id="ng" type="button">New saga</button></div>');
   $('dlg').querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{const o=b.parentNode.dataset.o,v=+b.dataset.v;if(st.mp[o]===v)return;st.mp[o]=v;mpSet[o]=v;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));resetHeroes()});
   $('rs').onclick=resume;$('ng').onclick=()=>{save();picker()}}
 function resume(){mode='play';talkTo=null;$('ov').classList.add('hidden');$('dlg').classList.remove('shop')}
