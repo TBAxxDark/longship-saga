@@ -119,6 +119,25 @@ Every follower is a named soldier who earns experience and rises through five ra
 | Veteran | 160 | Sword, mail byrnie, iron-bossed shield |
 | Huscarl | 280 | Dane axe, mail, the best shield |
 
+**Paying for promotions:** experience makes a soldier *ready* for the next rank, but the new arms must be bought first:
+
+| Rank | Cost of arms |
+|---|---|
+| Spearman | 15 silver |
+| Warrior | 35 silver |
+| Veteran | 70 silver |
+| Huscarl | 120 silver |
+
+- **Soldiers' own savings:** each soldier keeps a purse that grows from:
+  - 1 silver of wages at every tribute
+  - 2 for each kill
+  - 2 for each battle won
+  - 4 as their share of plunder when you take a settlement
+
+  Once a ready soldier has saved enough, they buy their own arms and rise in rank by themselves.
+- **Paying it yourself:** to promote someone sooner, open the warband screen (**B**, or **Menu**, then **Warband**) and pay whatever their savings don't cover.
+- **Ready count:** the info panel shows how many soldiers are ready to rank up.
+
 **Experience:**
 - **10** for each kill the soldier makes.
 - **5 to 20** for every soldier who fought in a battle you win. Bigger battles give more.

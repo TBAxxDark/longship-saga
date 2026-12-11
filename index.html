@@ -628,13 +628,15 @@ function dipAct(f,a){
   else if(a==='war'){declareWar(f,true);mode='play';$('ov').classList.add('hidden');return}
   save();openDip(f,note);
 }
+let bandNote=null;
 function openBand(){
   if(mode!=='play'&&mode!=='menu')return;mode='menu';
   const men=st.men.slice().sort((a,b)=>b.xp-a.xp);
-  const row=m=>{const nx=RANK[m.r+1],pct=nx?Math.round((m.xp-RANK[m.r].xp)/(nx.xp-RANK[m.r].xp)*100):100,n=npcs.find(q=>q.sold===m&&!q.dead);
-    return '<div class="row" style="--c:'+F[st.you].col+'"><div class="hd"><b>'+esc(m.nm)+'</b><span class="tag ally">'+RANK[m.r].n+'</span><span class="mood">'+m.k+(m.k===1?' kill':' kills')+', '+m.xp+' experience'+(n?', health '+Math.round(n.hp)+' of '+n.max:'')+'</span></div><div class="xpb"><i style="width:'+pct+'%"></i></div><div class="mood">'+(nx?(nx.xp-m.xp)+' more to '+nx.n:'The highest rank')+'</div></div>'};
-  dialog('<h2>Your warband</h2><p class="small" style="margin-bottom:8px">'+men.length+' of 12 followers.<span class="dipi"> Each kill earns the follower 10 experience. Every battle won earns all who fought 5 to 20, and taking a settlement earns everyone 10. Ranks: '+RANK.map(r=>r.n+' ('+r.xp+')').join(', ')+'. Higher ranks have better arms, more health and hit harder. Fallen followers are lost for good.</span></p><div class="dip">'+(men.length?men.map(row).join(''):'<div class="row"><div class="mood">You have no followers. Hire militia at a market or take a settlement.</div></div>')+'</div><div class="btns"><button class="main" id="bandX" type="button">Back to the game</button></div>');
-  $('bandX').onclick=resume;
+  const row=m=>{const nx=RANK[m.r+1],pct=nx?Math.min(100,Math.round((m.xp-RANK[m.r].xp)/(nx.xp-RANK[m.r].xp)*100)):100,n=npcs.find(q=>q.sold===m&&!q.dead),rd=readyFor(m),c=upCost(m);
+    return '<div class="row" style="--c:'+F[st.you].col+'"><div class="hd"><b>'+esc(m.nm)+'</b><span class="tag ally">'+RANK[m.r].n+'</span><span class="mood">'+m.k+(m.k===1?' kill':' kills')+', '+m.xp+' experience'+(n?', health '+Math.round(n.hp)+' of '+n.max:'')+'</span></div><div class="xpb"><i style="width:'+pct+'%"></i></div><div class="mood">'+(!nx?'The highest rank.':rd?'Ready to become '+nx.n+'. The arms cost '+nx.c+' silver; '+esc(m.nm)+' has saved '+(m.p||0)+'.':(nx.xp-m.xp)+' more experience to '+nx.n+'. Arms cost '+nx.c+' silver; savings '+(m.p||0)+'.')+'</div>'+(rd?'<div class="acts"><button type="button" data-up="'+st.men.indexOf(m)+'"'+(st.silver<c?' disabled':'')+'>'+(c?'Pay '+c+' silver for the arms':'Rank up')+'</button></div>':'')+(bandNote&&bandNote.m===m?'<div class="note">'+esc(bandNote.t)+'</div>':'')+'</div>'};
+  dialog('<h2>Your warband</h2><p class="small" style="margin-bottom:8px">'+men.length+' of 12 followers. You have '+st.silver+' silver.<span class="dipi"> Each kill earns the follower 10 experience. Every battle won earns all who fought 5 to 20, and taking a settlement earns everyone 10. Ranks: '+RANK.map(r=>r.n+' ('+r.xp+')').join(', ')+'. Higher ranks have better arms, more health and hit harder, but the new arms must be bought: '+RANK.slice(1).map(r=>r.n+' '+r.c).join(', ')+' silver. Soldiers save their wages, a share of plunder and a bounty for each kill, and buy their own arms once they can afford them. You can pay the rest yourself. Fallen followers are lost for good.</span></p><div class="dip">'+(men.length?men.map(row).join(''):'<div class="row"><div class="mood">You have no followers. Hire militia at a market or take a settlement.</div></div>')+'</div><div class="btns"><button class="main" id="bandX" type="button">Back to the game</button></div>');
+  $('bandX').onclick=()=>{bandNote=null;resume()};
+  $('dlg').querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const m=st.men[+b.dataset.up];const r0=m.r;if(payUp(m))bandNote={m,t:m.nm+' rises from '+RANK[r0].n+' to '+RANK[m.r].n+'.'};openBand()});
 }
 function openDip(fk,note){
   if(net||(mode!=='play'&&mode!=='menu'))return;mode='menu';
@@ -710,13 +712,13 @@ function regear(){const g=player.m.g;scene.remove(g);player.m=warrior(st.you,st.
 function snap(x,z){if(!blocked(x,z))return[x,z];const c=freeCell(gx(x),gz(z));return c<0?[x,z]:[ccx(c%GW),ccz((c/GW)|0)]}
 // soldier ranks: your followers earn them; other peoples field a mix
 const RANK=[
-  {n:'Militia',xp:0,hp:50,d:16,e:7,pd:7,g:v=>({w:v?'hand':'seax',s:0,a:0,h:0}),t:'Farmers with a knife or hand axe and a plain shield.'},
-  {n:'Spearman',xp:30,hp:65,d:20,e:8,pd:8,g:()=>({w:'spear',s:1,a:0,h:0}),t:'Ash spear and a rimmed shield.'},
-  {n:'Warrior',xp:80,hp:80,d:25,e:10,pd:9,g:()=>({w:'sword',s:1,a:1,h:1}),t:'Sword, iron helm and leather.'},
-  {n:'Veteran',xp:160,hp:100,d:30,e:12,pd:11,g:()=>({w:'sword',s:2,a:2,h:1}),t:'Mail byrnie and an iron-bossed shield.'},
-  {n:'Huscarl',xp:280,hp:125,d:36,e:14,pd:13,g:()=>({w:'dane',s:3,a:2,h:1}),t:'Dane axe, mail and the best shield. The elite.'}];
+  {n:'Militia',xp:0,c:0,hp:50,d:16,e:7,pd:7,g:v=>({w:v?'hand':'seax',s:0,a:0,h:0}),t:'Farmers with a knife or hand axe and a plain shield.'},
+  {n:'Spearman',xp:30,c:15,hp:65,d:20,e:8,pd:8,g:()=>({w:'spear',s:1,a:0,h:0}),t:'Ash spear and a rimmed shield.'},
+  {n:'Warrior',xp:80,c:35,hp:80,d:25,e:10,pd:9,g:()=>({w:'sword',s:1,a:1,h:1}),t:'Sword, iron helm and leather.'},
+  {n:'Veteran',xp:160,c:70,hp:100,d:30,e:12,pd:11,g:()=>({w:'sword',s:2,a:2,h:1}),t:'Mail byrnie and an iron-bossed shield.'},
+  {n:'Huscarl',xp:280,c:120,hp:125,d:36,e:14,pd:13,g:()=>({w:'dane',s:3,a:2,h:1}),t:'Dane axe, mail and the best shield. The elite.'}];
 const MEN={E:['Osric','Wulfstan','Aelfric','Beorn','Cynric','Eadwig','Godric','Hereward','Leofwine','Ordgar','Sigeric','Wynstan','Aldhelm','Ceolwulf','Dunstan','Ealhmund','Tidfrith','Wigmund'],V:['Asbjorn','Gunnar','Hakon','Kari','Ottar','Snorri','Thrand','Ulfar','Vemund','Einar','Grim','Hallvard','Sven','Toki','Arnulf','Bersi','Eyvind','Floki']};
-function newMan(r){const pool=MEN[st.you==='V'?'V':'E'],used=new Set((st.men||[]).map(m=>m.nm)),free=pool.filter(x=>!used.has(x)),nm=(free.length?free:pool)[Math.random()*(free.length||pool.length)|0];return{nm,r:r||0,xp:RANK[r||0].xp,k:0}}
+function newMan(r){const pool=MEN[st.you==='V'?'V':'E'],used=new Set((st.men||[]).map(m=>m.nm)),free=pool.filter(x=>!used.has(x)),nm=(free.length?free:pool)[Math.random()*(free.length||pool.length)|0];return{nm,r:r||0,xp:RANK[r||0].xp,k:0,p:0}}
 function enemyRank(fac,kind,home){const q=Math.random();if(fac==='O')return q<.6?0:1;
   if(kind==='def'){const t=S[home].type;return t==='V'?(q<.6?0:1):t==='T'?(q<.5?1:2):(q<.6?2:3)}
   return 1+(q<.45?1:0)+(q<.12?1:0)}
@@ -734,12 +736,25 @@ function syncFollowers(){
   for(const m of st.men){if(npcs.some(n=>n.sold===m&&!n.dead))continue;const a=Math.random()*6,n=spawnNpc(st.you,'ally',-1,player.x+Math.cos(a)*3,player.z+Math.sin(a)*3,RANK[m.r].g(st.you==='V'));setRank(n,m.r);n.sold=m}
 }
 function addMen(k,r){for(let i=0;i<k&&st.men.length<12;i++)st.men.push(newMan(r));syncFollowers()}
-function gainXp(list,x,why){const up=[];
-  for(const m of list){m.xp+=x;while(m.r<RANK.length-1&&m.xp>=RANK[m.r+1].xp){m.r++;up.push(m)}}
-  for(const m of new Set(up)){const n=npcs.find(q=>q.sold===m&&!q.dead);if(!n)continue;const g=n.m.g,fr=n.hp/n.max;scene.remove(g);n.m=warrior(st.you,st.you==='V',RANK[m.r].g(st.you==='V'));n.m.g.position.copy(g.position);n.m.g.rotation.y=g.rotation.y;n.rank=m.r;n.max=RANK[m.r].hp;n.hp=Math.max(n.hp,n.max*fr)}
-  const ups=[...new Set(up)];if(ups.length&&toastT>3.5){coin(ups.map(m=>m.nm).join(', ')+(ups.length===1?' rises to ':' rise to ')+RANK[ups[0].r].n)}else if(ups.length)toast(ups.length===1?ups[0].nm+' rises to '+RANK[ups[0].r].n:ups.map(m=>m.nm).join(', ')+' rise in rank','Better arms, more health and harder blows. '+(why||''));
-  else if(why)coin(why);
+// experience makes a soldier ready for the next rank; the new arms cost silver,
+// paid from the soldier's own savings (wages and plunder) or topped up by you
+const readyFor=m=>m.r<RANK.length-1&&m.xp>=RANK[m.r+1].xp;
+const upCost=m=>readyFor(m)?Math.max(0,RANK[m.r+1].c-(m.p||0)):0;
+function promote(m){m.r++;const n=npcs.find(q=>q.sold===m&&!q.dead);if(!n)return;const g=n.m.g,fr=n.hp/n.max;scene.remove(g);n.m=warrior(st.you,st.you==='V',RANK[m.r].g(st.you==='V'));n.m.g.position.copy(g.position);n.m.g.rotation.y=g.rotation.y;n.rank=m.r;n.max=RANK[m.r].hp;n.hp=Math.max(n.hp,n.max*fr)}
+function selfBuy(list){const up=[];
+  for(const m of list){while(readyFor(m)&&(m.p||0)>=RANK[m.r+1].c){m.p-=RANK[m.r+1].c;promote(m);up.push(m)}}
+  if(!up.length)return;const t=up.length===1?up[0].nm+' rises to '+RANK[up[0].r].n:up.map(m=>m.nm).join(', ')+' rise in rank';
+  if(toastT>3.5)coin(t+', paid from their own wages');else toast(t,'Bought new arms from their own wages: more health and harder blows.');
 }
+function gainXp(list,x,why){
+  const before=new Set(list.filter(readyFor));for(const m of list)m.xp+=x;
+  selfBuy(list);
+  const fresh=list.filter(m=>readyFor(m)&&!before.has(m));
+  if(fresh.length)coin((fresh.length===1?fresh[0].nm+' is':fresh.length+' followers are')+' ready to rank up'+(document.body.classList.contains('touch')?' (Menu, Warband)':' (press B)'));
+  else if(why)coin(why);
+  hud();
+}
+function payUp(m){const c=upCost(m);if(!readyFor(m)||st.silver<c)return false;st.silver-=c;m.p=Math.max(0,(m.p||0)-(RANK[m.r+1].c-c));promote(m);hud();save();return true}
 let battle={on:false,quiet:0,kills:0,start:0};
 function battleTick(dt,allies){
   const fighting=allies.some(n=>n.fought&&st.time-n.fought<1);
@@ -747,7 +762,7 @@ function battleTick(dt,allies){
   if(!battle.on)return;battle.quiet+=dt;if(battle.quiet<5)return;
   battle.on=false;if(!battle.kills)return;
   const vets=st.men.filter(m=>allies.some(n=>n.sold===m&&n.fought>=battle.start));if(!vets.length)return;
-  const x=5+Math.min(15,battle.kills*2);gainXp(vets,x,'Battle won: +'+x+' experience for '+vets.length+(vets.length===1?' follower':' followers'));
+  const x=5+Math.min(15,battle.kills*2);vets.forEach(m=>m.p=(m.p||0)+2);gainXp(vets,x,'Battle won: +'+x+' experience for '+vets.length+(vets.length===1?' follower':' followers'));
 }
 // diplomacy: each other people is at war, at peace or allied with you
 function relOf(f){if(!st||f===st.you)return'self';if(net||f==='O'||!st.dip||!st.dip[f])return'war';return st.dip[f].r}
@@ -766,7 +781,7 @@ function hud(){
   $('who').textContent=F[st.you].name;
   const own=S.filter((s,i)=>st.owners[i]===st.you),c=t=>own.filter(s=>s.type===t).length;
   $('cv').textContent=c('V');$('ct').textContent=c('T');$('ck').textContent=c('C');$('ctot').textContent=own.length+' of '+S.length+' settlements';
-  const f=npcs.filter(n=>n.kind==='ally'&&!n.dead).length;$('band').textContent=document.body.classList.contains('touch')?f+(f===1?' follower':' followers'):'Warband: '+f+(f===1?' sworn follower':' sworn followers');
+  const f=npcs.filter(n=>n.kind==='ally'&&!n.dead).length;const rdy=Array.isArray(st.men)?st.men.filter(readyFor).length:0;$('band').textContent=(document.body.classList.contains('touch')?f+(f===1?' follower':' followers'):'Warband: '+f+(f===1?' sworn follower':' sworn followers'))+(rdy?', '+rdy+' ready to rank up':'');
   $('silver').textContent=st.silver;$('inf').textContent=st.infamy?'Infamy '+st.infamy+': prices +'+st.infamy*10+'%':'';
   $('qb').innerHTML=PV.map((v,i)=>'<button type="button" data-use="'+v.k+'"'+((st.pack[v.k]||0)?'':' disabled')+' aria-label="'+v.n+'"><i>'+(i+1)+'</i>'+v.s+'<b>'+(st.pack[v.k]||0)+'</b></button>').join('');
 }
@@ -854,7 +869,7 @@ function fall(){
 function capture(i){
   const s=S[i],from=st.owners[i];dipHit(from,25,true);setOwner(i,st.you,net?myNick:'');st.gar[i]=0;s.spawned=false;s.prog=0;flags();st.caps=(st.caps||0)+1;
   const add=(st.you==='A'?2:1)+(s.type==='C'?1:0);st.silver+=PLUN[s.type];const vets=st.men.slice();addMen(add,0);
-  toast(s.type==='C'?'The kingdom seat of '+s.name+' is yours':s.name+' is yours','You plunder '+PLUN[s.type]+' silver and '+add+' new militia '+(add===1?'joins':'join')+' your warband. Your followers gain 10 experience.');gainXp(vets,10);
+  toast(s.type==='C'?'The kingdom seat of '+s.name+' is yours':s.name+' is yours','You plunder '+PLUN[s.type]+' silver and '+add+' new militia '+(add===1?'joins':'join')+' your warband. Your followers gain 10 experience.');vets.forEach(m=>m.p=(m.p||0)+4);gainXp(vets,10);
   hud();save();
   checkWin();
 }
@@ -1033,6 +1048,7 @@ function update(dt){
     const unpaid=wages-paid;
     if(unpaid>0){al.sort((a,b)=>(a.rank||0)-(b.rank||0)).slice(0,unpaid).forEach(n=>{removeNpc(n);n.dead=true;st.men=st.men.filter(m=>m!==n.sold)});npcs=npcs.filter(n=>!n.gone);st.followers=st.men.length;
       toast(unpaid===1?'A follower leaves your warband':unpaid+' followers leave your warband','You could not pay their wages. Hold more land or carry more silver.')}
+    if(st.men){st.men.forEach(m=>m.p=(m.p||0)+1);selfBuy(st.men)}
     st.infT=(st.infT||0)+1;if(st.infT>=3){st.infT=0;if(st.infamy>0)st.infamy--}
     coin('Tribute +'+inc+', wages −'+paid);hud();save()}
   // nearest market you own
@@ -1125,7 +1141,7 @@ function update(dt){
     n.y=Math.max(getH(n.x,n.z),-.4);
     n.cd-=dt;
     if(tgt&&d<2&&n.cd<=0&&n.atk<=0){n.atk=.38;n.hit=false;n.cd=1.1+Math.random()*.5}
-    if(n.atk>0){n.atk-=dt;if(!n.hit&&n.atk<.2){n.hit=true;if(tgt&&Math.hypot(tgt.x-n.x,tgt.z-n.z)<2.5){if(tgt===player){lastHit=n;hurtPlayer(n.hero?16:n.rank!=null?RANK[n.rank].pd:9)}else if(!tgt.ghost){tgt.hp-=n.hero?26:n.kind==='ally'?RANK[n.rank||0].d*(feastT>0?1.4:1):n.rank!=null?RANK[n.rank].e:n.fac===st.you?14:9;if(tgt.hp<=0){const h=n.hero||n.mate;if(h)h.d.kills++;if(n.sold){n.sold.k++;gainXp([n.sold],10)}kill(tgt)}}}}}
+    if(n.atk>0){n.atk-=dt;if(!n.hit&&n.atk<.2){n.hit=true;if(tgt&&Math.hypot(tgt.x-n.x,tgt.z-n.z)<2.5){if(tgt===player){lastHit=n;hurtPlayer(n.hero?16:n.rank!=null?RANK[n.rank].pd:9)}else if(!tgt.ghost){tgt.hp-=n.hero?26:n.kind==='ally'?RANK[n.rank||0].d*(feastT>0?1.4:1):n.rank!=null?RANK[n.rank].e:n.fac===st.you?14:9;if(tgt.hp<=0){const h=n.hero||n.mate;if(h)h.d.kills++;if(n.sold){n.sold.k++;n.sold.p=(n.sold.p||0)+2;gainXp([n.sold],10)}kill(tgt)}}}}}
     if((n.fac===st.you||n.hero)&&!n.eng&&n.hp<n.max)n.hp=Math.min(n.max,n.hp+dt*(n.hero?5:2));
     animate(n,dt,spd>.5,spd*.8);
     if(n.working){const w=Math.sin(ptime*3.4+n.ph0);if(n.civ.role==='farmer'){n.m.aR.rotation.x=-1+w*.8;n.m.aL.rotation.x=-1+w*.8}else{n.m.aR.rotation.x=-1.25+w*.05;n.m.aL.rotation.x=-.9}}
