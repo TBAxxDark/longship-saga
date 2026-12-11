@@ -16,8 +16,7 @@ It's a single HTML file. Open `index.html` in a browser to play. It loads three.
 | Map | M or click the minimap | Tap the minimap |
 | Trade at a market | E | Trade button |
 | Talk to a villager | T | Talk button |
-| Teammates follow you / spread out | G | Follow me button |
-| Chat | Enter | Chat button |
+| War-leaders follow you / spread out | G | Follow me button |
 | Scoreboard | E at a notice board, or hold Tab anywhere | Read button at a notice board |
 | Eat or drink | 1–5 | Tap the pack bar |
 | Menu | Esc | Menu button |
@@ -106,43 +105,30 @@ Walk up to a villager and press **T** (or tap **Talk**) to speak with them:
   - Stock is limited and refills as they work.
 - Their greeting depends on whose land you're in and on your infamy.
 
-## Other players (AI)
+## War-leaders
 
-The island feels like a multiplayer server: AI players join alongside you, each with a player-style name, better gear and their own warband. When you start a saga you can choose:
+Other war-leaders roam the island alongside you: Angle and Saxon thegns and Viking jarls, each with better gear and their own warband. When you start a saga you can choose:
 
-- **0 to 3 AI teammates** on your side.
-- **0 to 2 AI rival players** for each of the other two peoples.
+- **0 to 3 war-leaders** on your side.
+- **0 to 2 rival war-leaders** for each of the other two peoples.
 
-You can change these from the pause menu at any time; doing so replaces everyone with fresh players.
+You can change these from the pause menu at any time; doing so replaces every war-leader with fresh ones.
 
-**What AI players do:**
+**What war-leaders do:**
 
 - They pick targets, march along the roads (or sail to islands) and take settlements. They work the same way whether you're nearby or far away.
-- After a capture they rest and recruit more men. When they die, they respawn after about 20–30 seconds.
-- **Teammates:**
+- After a capture they rest and recruit more men. When they fall, they return after about 20–30 seconds.
+- **Your war-leaders:**
   - Their captures count for your people, so their tribute comes to you.
   - They race to defend your land when it's raided.
   - Sometimes they come to help when they see you fighting.
+  - Press **G** (or tap **Follow me**) to have them follow you; press again (**Spread out**) to let them act on their own.
 - **Rivals:**
-  - They take neutral land and raid yours. A warning names the rival player leading the raid.
+  - They take neutral land and raid yours. A warning names the war-leader leading the raid.
   - They fight anyone in their way, including you.
-- **Name tags and minimap:** every AI player has a name tag and a health bar above their head, and a lettered dot on the minimap. Teammates' dots have a white outline.
+- **Name tags and minimap:** every war-leader has a name tag and a health bar above their head, and a lettered dot on the minimap. Your war-leaders' dots have a white outline.
 
-**Chat:**
-
-- AI players chat as they go:
-  - calling out targets
-  - bragging about captures
-  - complaining when they die
-  - taunting the other side
-- Press **Enter** (or tap **Chat**) to talk to them. Teammates understand simple orders:
-  - "follow me" or "help": they come to you.
-  - "take Hereford" or "defend Lunden": they go there. Any settlement name works.
-  - "spread out" or "go take stuff": they act on their own again.
-  - Put a teammate's name in the message to order only that player.
-- Rivals may answer trash talk.
-
-**Scoreboard:** every village, town and hall has a **notice board** beside its market. Walk up to it and press **E** (or tap **Read**) to see each people's land, and every player's captures, kills, deaths, warband size and what they're doing right now. Walk away to close it. On a computer you can also hold **Tab** anywhere.
+**Scoreboard:** every village, town and hall has a **notice board** beside its market. Walk up to it and press **E** (or tap **Read**) to see each people's land, and every player's and war-leader's captures, kills, deaths, warband size and what they're doing right now. Walk away to close it. On a computer you can also hold **Tab** anywhere.
 
 ## Online with friends
 
@@ -160,10 +146,9 @@ Several people can play in the same world at once.
   - every player, with a name tag and health bar
   - other players' attacks, which also hurt the enemies around them
   - captures, which change the map for everyone
-  - chat
   - everyone's score on the scoreboard
 - **The host:**
-  - The first player on a server hosts the world. Their map is the shared one, and AI players run on their game.
+  - The first player on a server hosts the world. Their map is the shared one, and the war-leaders run on their game.
   - If the host leaves, the next player takes over without interruption.
 - **Saves:** your character (silver, gear, pack) and the world you last saw are saved separately for each server.
 
