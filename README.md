@@ -196,6 +196,19 @@ Renown is your standing among your people. It decides how many followers you can
 
 Your title and progress show under your health bar and at the top of the warband screen (B). You can't take a settlement while you're at your limit: win more renown first. Companions only join up to the number you picked at the start, and the others wait until your renown is high enough. Your allied war-leaders also stop conquering while you're at your limit. Saves from before renown start with a title that matches what they already hold.
 
+## Sellswords
+
+Pick **Sellswords** at the start to belong to no people. You start at Tamworth with 60 silver, 2 followers and peace with everyone. Markets of any people you're not at war with are open to you.
+
+- **Contracts:** open Diplomacy (K) and choose *Sell your sword* for any people at war. They pay up front (25 silver, plus 15 per renown title, plus 10 for the Angles, Saxons or Vikings). For 5 minutes you're their ally and at war with one enemy of theirs, the one pressing hardest on their borders.
+- **Pay:** 3 silver bounty for every kill of that enemy. Any settlement you take is handed to your paymaster for double its plunder as a bounty.
+- **Envoys:** while you're free, peoples at war send envoys offering contracts.
+- **When the contract ends:** you're back at peace with their enemy, unless that enemy hates you enough to hold a grudge. Breaking a contract early angers your paymaster and makes every people trust you less.
+- **Limits:** a sellsword holds no land and has no companions.
+- **Swearing yourself to a people:** finish a contract for a people and win their friendship (mood Friendly), and you can swear yourself to them from Diplomacy. Their settlements become yours, along with their wars and friendships, their war-leaders become your companions, and your new lord raises your title so you can hold their land. You can swear to the Angles, Saxons or Vikings (and gain their perk) or to any kingdom: Northumbria, Mercia, Kent, the Britons or the Gaels.
+
+Sellswords are offline only.
+
 ## Diplomacy
 
 Press **K** (or open the **Menu** and tap **Diplomacy**) to deal with every other people: the two rival peoples and the kingdoms of Northumbria, Mercia, Kent, the Britons and the Gaels. Everyone starts at war with you.
