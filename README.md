@@ -176,6 +176,26 @@ Archers have their own line of five ranks. They hang back and shoot arrows from 
 - War bands and patrols are mostly spearmen and warriors.
 - Outlaws are militia.
 
+## Renown
+
+Renown is your standing among your people. It decides how many followers you can lead, how many settlements you can hold and how many allied war-leaders (your companions) ride with you. You gain it by:
+
+- cutting down foes (+1 each, +6 for an enemy war-leader)
+- winning battles (+2, plus up to +6 for kills)
+- taking settlements (+10 for a village, +20 for a town, +35 for a kingdom seat)
+- driving off raids (+10) and escorting merchants (+6)
+
+| Title | Renown | Followers | Settlements | Companions |
+|---|---|---|---|---|
+| Freeman | 0 | 4 | 5 | 1 |
+| Champion | 40 | 6 | 7 | 1 |
+| Thegn (Vikings: Hersir) | 120 | 8 | 10 | 2 |
+| Ealdorman (Vikings: Jarl) | 250 | 10 | 15 | 2 |
+| King | 450 | 12 | 22 | 3 |
+| High King | 700 | 16 | all | 3 |
+
+Your title and progress show under your health bar and at the top of the warband screen (B). You can't take a settlement while you're at your limit: win more renown first. Companions only join up to the number you picked at the start, and the others wait until your renown is high enough. Your allied war-leaders also stop conquering while you're at your limit. Saves from before renown start with a title that matches what they already hold.
+
 ## Diplomacy
 
 Press **K** (or open the **Menu** and tap **Diplomacy**) to deal with every other people: the two rival peoples and the kingdoms of Northumbria, Mercia, Kent, the Britons and the Gaels. Everyone starts at war with you.
