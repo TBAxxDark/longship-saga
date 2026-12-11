@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Longship Saga</title>
-<meta name="claude:search" content="An open-world third-person action game set on a large low-poly island shaped like early medieval Britain, with smaller islands around it to sail to. Play as an Angle, a Saxon or a Viking warrior, walk or sail anywhere, fight the garrisons of villages, towns and kingdom halls, and hold the ground to capture them while rival peoples raid your lands. Earn silver from tribute, loot and plunder, then spend it at settlement markets on weapons, shields, armour, food, ale and mead, hired warriors and feasts. Merchant caravans with pack mules travel the roads: escort them for pay and fight off outlaw ambushes, or rob them for their cargo at the cost of infamy. Allied and rival war-leaders with their own warbands roam the island: they conquer, raid, return after defeat and follow you on command, with a notice-board scoreboard of captures, kills and deaths. Play online with friends: join the same server to share one world, team up with players of your people and fight the others. Farmers and fishers work the fields and shores: talk to them for news, scouting on weakly held settlements and cheap bread, ale and herring. Patrols of every people walk the roads between settlements, and rival war bands march or sail to raid and conquer. A 3D conquest adventure with a growing warband, a minimap and banners that change colour as you take over the island.">
+<meta name="claude:search" content="An open-world third-person action game set on a large low-poly island shaped like early medieval Britain, with smaller islands around it to sail to. Play as an Angle, a Saxon or a Viking warrior, walk or sail anywhere, fight the garrisons of villages, towns and kingdom halls, and hold the ground to capture them while rival peoples raid your lands. Earn silver from tribute, loot and plunder, then spend it at settlement markets on weapons, shields, armour, food, ale and mead, hired warriors and feasts. Merchant caravans with pack mules travel the roads: escort them for pay and fight off outlaw ambushes, or rob them for their cargo at the cost of infamy. Allied and rival war-leaders with their own warbands roam the island: they conquer, raid, return after defeat and follow you on command, with a notice-board scoreboard of captures, kills and deaths. Play online with friends: join the same server to share one world, team up with players of your people and fight the others. Diplomacy: make peace, forge alliances and declare war on every other people and kingdom, receive envoys and send gifts. Farmers and fishers work the fields and shores: talk to them for news, scouting on weakly held settlements and cheap bread, ale and herring. Patrols of every people walk the roads between settlements, and rival war bands march or sail to raid and conquer. A 3D conquest adventure with a growing warband, a minimap and banners that change colour as you take over the island.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -116,6 +116,17 @@ body.touch #help{display:none}
 .seg{display:flex;gap:4px}
 .seg button{min-width:48px;padding:0 12px}
 .seg button.on{background:#f3e6c4;color:#13232c}
+.dip{display:grid;gap:8px;margin:4px 0 6px;max-height:min(58vh,520px);overflow-y:auto;padding-right:4px}
+.dip .row{border:1px solid var(--edge);border-left:5px solid var(--c);border-radius:10px;padding:8px 10px;background:rgba(255,255,255,.03)}
+.dip .hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.dip .hd b{font-size:18px;color:var(--c)}
+.dip .tag{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:6px;background:#3a2626;color:#ffb3a8}
+.dip .tag.peace{background:#2c3a2a;color:#c9e7b5}.dip .tag.ally{background:#f3e6c4;color:#13232c}
+.dip .mood{font-size:13px;color:#c6d3d1}
+.dip .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.dip .acts button{min-height:36px;font-size:14px;padding:0 11px}
+.dip .note{font-size:13px;color:#f1d27a;margin-top:4px}
+body.touch .dipi{display:none}body.touch .dlg .dip .hd b{font-size:15px}body.touch .dlg .dip .acts button{min-height:30px;font-size:12.5px;padding:0 8px}body.touch .dlg .dip .row{padding:6px 8px}body.touch .dlg .dip .mood{font-size:12px}body.touch .dlg .dip{max-height:calc(100vh - 190px)}
 @media(max-width:640px){.picks{grid-template-columns:minmax(0,1fr)}.dlg h2{font-size:34px}#sb td:nth-child(6),#sb th:nth-child(6){display:none}}
 /* ---------- phones and tablets: compact layout, everything in its own place ---------- */
 body.touch .panel{padding:6px 9px;border-radius:10px}
@@ -213,7 +224,7 @@ body.touch .purse{font-size:13px}
 <div class="hud" id="chat" style="display:none"><div id="chatBar"><button type="button" data-c="follow" id="cFollow">Follow me</button></div></div>
 <div class="hud panel" id="sb"></div>
 <div class="hud panel" id="cap"><div id="capt">Taking</div><div class="hp"><i id="capb" style="width:0"></i></div></div>
-<div class="hud panel" id="help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move, drag to look, click or <kbd>F</kbd> to strike, <kbd>Shift</kbd> run, <kbd>Space</kbd> jump, <kbd>M</kbd> map, <kbd>E</kbd> trade at your markets or read a notice board, <kbd>T</kbd> talk to villagers, <kbd>1</kbd>–<kbd>5</kbd> eat or drink, <kbd>G</kbd> war-leaders follow, <kbd>Tab</kbd> scores anywhere, <kbd>Esc</kbd> menu. Walk into the sea to sail.</div>
+<div class="hud panel" id="help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move, drag to look, click or <kbd>F</kbd> to strike, <kbd>Shift</kbd> run, <kbd>Space</kbd> jump, <kbd>M</kbd> map, <kbd>E</kbd> trade at your markets or read a notice board, <kbd>T</kbd> talk to villagers, <kbd>1</kbd>–<kbd>5</kbd> eat or drink, <kbd>G</kbd> war-leaders follow, <kbd>K</kbd> diplomacy, <kbd>Tab</kbd> scores anywhere, <kbd>Esc</kbd> menu. Walk into the sea to sail.</div>
 <canvas class="hud" id="mm" width="336" height="394" aria-label="Minimap"></canvas>
 <div id="pad"><div id="knob"></div></div>
 <div id="tbtn"><button type="button" id="tAtk">Strike</button><button type="button" id="tRun">Run</button><button type="button" id="tTrade" class="hide">Trade</button><button type="button" id="tRead" class="hide">Read</button><button type="button" id="tTalk" class="hide">Talk</button><button type="button" id="tMenu">Menu</button></div>
@@ -568,6 +579,84 @@ function migrate(s){
   (s.heroes||[]).forEach(d=>{if(typeof d.x==='number')[d.x,d.z]=mv(d.x,d.z)});
   s.ver=2;return s;
 }
+// ---------- diplomacy ----------
+const DIP_ROLE={war:'At war',peace:'At peace',ally:'Allied'};
+function dipInit(){if(!st.dip)st.dip={};for(const f of Object.keys(F))if(f!==st.you&&f!=='O'&&!st.dip[f])st.dip[f]={r:'war',op:MAIN.includes(f)?-20:-5,t:0,no:0,lost:-999};st.envoyT=st.envoyT||st.time}
+const landOf=f=>st.owners.filter(o=>o===f).length;
+function dipHit(f,v,took){const d=st.dip&&st.dip[f];if(!d||net)return;d.op=Math.max(-100,d.op-v);if(took)d.lost=st.time}
+function dipBase(f){const d=st.dip[f];return(MAIN.includes(f)?-20:0)+(d.r==='peace'?20:d.r==='ally'?35:0)-(st.infamy||0)*5}
+function fearOf(f){const d=st.dip[f];return Math.max(-20,Math.min(40,(landOf(st.you)-landOf(f))*4))+(st.time-d.lost<180?15:0)}
+function mood(op){return op>=50?'Warm':op>=20?'Friendly':op>=-10?'Wary':op>=-40?'Hostile':'Hateful'}
+function peaceScore(f,gift){const d=st.dip[f];return d.op+fearOf(f)+gift/2-(MAIN.includes(f)?15:0)}
+function allyScore(f){const d=st.dip[f];return d.op+(landOf(st.you)>landOf(f)?10:0)-(MAIN.includes(f)?10:0)}
+const likely=sc=>sc>=12?'likely to accept':sc>=0?'might accept':'would refuse';
+function makePeace(f,ally){
+  const d=st.dip[f];d.r=ally?'ally':'peace';d.t=st.time;d.op=Math.max(d.op,ally?30:-5);
+  bands.forEach(b=>{if(b.fac===f&&b.vsYou){b.vsYou=false;b.dissolve=true}});
+  if(st.raid&&st.raid.f===f)st.raid=null;
+  heroes.forEach(h=>{if(h.task&&(h.d.fac===f&&st.owners[h.task.i]===st.you||h.d.team&&st.owners[h.task.i]===f)){h.task=null;h.think=1;if(h.band)h.band.vsYou=false}});
+  npcs.forEach(n=>{if(n.fac===f)n.eng=false});
+}
+function declareWar(f,byYou,why){
+  const d=st.dip[f],was=d.r,young=st.time-d.t<180;if(was==='war')return;d.r='war';d.t=st.time;d.no=st.time+60;
+  if(byYou){d.op=Math.max(-100,d.op-30);const oath=was==='ally'||young;for(const k in st.dip)if(k!==f)st.dip[k].op-=oath?10:4}
+  toast(byYou?'War with '+F[f].name:F[f].name+' declare war on you',why||(byYou?(was==='ally'?'You break the alliance. Other peoples will remember the broken oath.':'The treaty is torn up. Their warriors are your enemies again.'):'Their warriors are your enemies again. Guard your land.'));
+  save();
+}
+function dipAct(f,a){
+  const d=st.dip[f];let note='';
+  if(a==='gift'){if(st.silver<25)note='You need 25 silver for a gift.';else{st.silver-=25;d.op=Math.min(100,d.op+8);note=F[f].name+' accept your gift of 25 silver.';hud()}}
+  else if(a==='peace'||a==='peace50'){
+    const gift=a==='peace50'?50:0;
+    if(d.no>st.time)note=F[f].name+' will not receive another envoy yet.';
+    else if(gift&&st.silver<gift)note='You need '+gift+' silver for that offer.';
+    else if(peaceScore(f,gift)>=0){st.silver-=gift;makePeace(f,false);note=F[f].name+' accept peace.';hud();toast('Peace with '+F[f].name,'Their warriors will not fight yours. Their land cannot be taken while the peace holds.')}
+    else{d.no=st.time+60;d.op-=3;note=F[f].name+' send your envoy home. Try again in a minute, with more silver or more victories behind you.'}}
+  else if(a==='ally'){
+    if(st.time-d.t<120)note='The peace is too young. Wait '+Math.ceil(120-(st.time-d.t))+' seconds.';
+    else if(d.no>st.time)note=F[f].name+' will not receive another envoy yet.';
+    else if(allyScore(f)>=40){makePeace(f,true);note=F[f].name+' swear an alliance with you.';toast('Alliance with '+F[f].name,'Their warriors fight your enemies, and their markets are open to you.')}
+    else{d.no=st.time+60;note=F[f].name+' are not ready to stand with you. Gifts may warm them.'}}
+  else if(a==='end'){d.r='peace';d.t=st.time;d.op-=10;note='The alliance with '+F[f].name+' ends. You remain at peace.'}
+  else if(a==='war'){declareWar(f,true);mode='play';$('ov').classList.add('hidden');return}
+  save();openDip(f,note);
+}
+function openDip(fk,note){
+  if(net||(mode!=='play'&&mode!=='menu'))return;mode='menu';
+  const fs=Object.keys(st.dip).filter(f=>landOf(f)>0||st.dip[f].r!=='war').sort((a,b)=>(MAIN.includes(b)-MAIN.includes(a))||landOf(b)-landOf(a));
+  const row=f=>{const d=st.dip[f],n=landOf(f),c=F[f].col;let acts='';
+    if(d.r==='war')acts+='<button data-a="peace" data-f="'+f+'">Offer peace</button><button data-a="peace50" data-f="'+f+'">Peace and 50 silver</button>';
+    if(d.r==='peace')acts+='<button data-a="ally" data-f="'+f+'">Propose alliance</button>';
+    if(d.r==='ally')acts+='<button data-a="end" data-f="'+f+'">End alliance</button>';
+    acts+='<button data-a="gift" data-f="'+f+'">Gift 25 silver</button>';
+    if(d.r!=='war')acts+='<button data-a="war" data-f="'+f+'">Declare war</button>';
+    const hint=d.r==='war'?(d.no>st.time?'They will not receive an envoy for '+Math.ceil(d.no-st.time)+' seconds.':'Peace: '+likely(peaceScore(f,0))+'. With 50 silver: '+likely(peaceScore(f,50))+'.'):d.r==='peace'?(st.time-d.t<120?'An alliance can be proposed once the peace is '+Math.ceil(120-(st.time-d.t))+' seconds older.':(allyScore(f)>=40?'They would accept an alliance.':'Not yet warm enough for an alliance.')):'They fight your enemies near their warriors.';
+    return '<div class="row" style="--c:'+c+'"><div class="hd"><b>'+F[f].name+'</b><span class="tag '+d.r+'">'+DIP_ROLE[d.r]+'</span><span class="mood">'+n+(n===1?' settlement':' settlements')+', mood '+mood(d.op)+(MAIN.includes(f)?', with war-leaders':'')+'</span></div><div class="mood">'+hint+'</div>'+(fk===f&&note?'<div class="note">'+esc(note)+'</div>':'')+'<div class="acts">'+acts+'</div></div>'};
+  dialog('<h2>Diplomacy</h2><p class="small" style="margin-bottom:8px">You have '+st.silver+' silver.<span class="dipi"> At peace, neither side fights or raids the other, and their land cannot be taken. Allies also fight your enemies and open their markets to you. Taking their land, killing their warriors and robbing their caravans sours their mood.</span></p><div class="dip">'+fs.map(row).join('')+'</div><div class="btns"><button class="main" id="dipX" type="button">Back to the game</button></div>');
+  $('dlg').querySelectorAll('.dip button').forEach(b=>b.onclick=()=>dipAct(b.dataset.f,b.dataset.a));
+  $('dipX').onclick=resume;
+  if(fk){const r=[...$('dlg').querySelectorAll('.dip .row')].find(x=>x.querySelector('[data-f="'+fk+'"]'));if(r)r.scrollIntoView({block:'nearest'})}
+}
+function envoy(f,kind,silver){
+  mode='menu';const d=st.dip[f];
+  dialog('<h2>Envoy from '+F[f].name+'</h2><p>'+(kind==='peace'?'The '+F[f].name+' envoy asks for peace'+(silver?' and offers '+silver+' silver as tribute':'')+'.':'The '+F[f].name+' envoy proposes an alliance: their warriors would fight your enemies, and their markets would open to you.')+'</p><div class="btns"><button class="main" id="envY" type="button">Accept</button><button id="envN" type="button">Refuse</button></div>');
+  $('envY').onclick=()=>{if(silver){st.silver+=silver;coin('+'+silver+' silver, tribute')}makePeace(f,kind==='ally');hud();save();resume();toast((kind==='ally'?'Alliance with ':'Peace with ')+F[f].name,kind==='ally'?'Their warriors fight your enemies, and their markets are open to you.':'Their land cannot be taken while the peace holds.')};
+  $('envN').onclick=()=>{d.op-=5;resume()};
+}
+let dipT=5;
+function dipTick(dt){
+  if(net||!st.dip)return;dipT-=dt;if(dipT>0)return;dipT=5;
+  const total=S.length,mine=landOf(st.you);
+  for(const f in st.dip){const d=st.dip[f];if(!landOf(f)){if(d.r!=='war'){d.r='war'}continue}
+    d.op+=(dipBase(f)-d.op)*.03;
+    if(d.r!=='war'&&MAIN.includes(f)&&mine/total>.45)d.op-=.6;
+    if(d.r==='peace'&&st.time-d.t>180&&d.op<-35){declareWar(f,false);return}
+    if(d.r==='ally'&&d.op<5){d.r='peace';d.t=st.time;toast('The '+F[f].name+' alliance ends','They no longer trust you enough to stand with you, but the peace holds.');return}}
+  if(mode!=='play'||st.time-st.envoyT<120||st.raid)return;
+  for(const f in st.dip){const d=st.dip[f],n=landOf(f);if(!n)continue;
+    if(d.r==='war'&&d.no<=st.time&&d.op>-60&&(st.time-d.lost<120||n<=2&&mine>=6)&&Math.random()<.3){st.envoyT=st.time;envoy(f,'peace',n<=2?20+(Math.random()*30|0):0);return}
+    if(d.r==='peace'&&st.time-d.t>240&&d.op>=45&&Math.random()<.2){st.envoyT=st.time;envoy(f,'ally',0);return}}
+}
 function flags(){S.forEach((s,i)=>s.flagMat.color.set(F[st.owners[i]].col))}
 
 function makePlayer(){
@@ -587,7 +676,10 @@ function syncFollowers(){
   const al=npcs.filter(n=>n.kind==='ally'&&!n.dead);
   while(al.length<st.followers){const a=Math.random()*6;al.push(spawnNpc(st.you,'ally',-1,player.x+Math.cos(a)*3,player.z+Math.sin(a)*3))}
 }
-const hostile=n=>!n.dead&&n.fac!==st.you&&!n.peace;
+// diplomacy: each other people is at war, at peace or allied with you
+function relOf(f){if(!st||f===st.you)return'self';if(net||f==='O'||!st.dip||!st.dip[f])return'war';return st.dip[f].r}
+const atWar=f=>relOf(f)==='war';
+const hostile=n=>!n.dead&&n.fac!==st.you&&!n.peace&&atWar(n.fac);
 let bands=[],boats=[],patrolT=3,merchT=2;
 function toast(t,sub){$('toast').innerHTML='';const d=document.createElement('div');d.textContent=t;$('toast').appendChild(d);if(sub){const s=document.createElement('small');s.textContent=sub;$('toast').appendChild(s)}$('toast').style.opacity=1;toastT=4.5}
 
@@ -625,6 +717,7 @@ addEventListener('keydown',e=>{
   if(k>='1'&&k<='5')use(PV[+k-1].k);
   if(k==='m')$('mm').classList.toggle('big');
   if(k==='g')toggleFollow();
+  if(k==='k')openDip();
   if(k==='Escape')menu();
   if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k))e.preventDefault();
 });
@@ -681,7 +774,7 @@ function fall(){
   toast('You fall in battle','You wake at '+s.name+' with a new warband.'+(lost?' Looters took '+lost+' silver.':''));
 }
 function capture(i){
-  const s=S[i],from=st.owners[i];setOwner(i,st.you,net?myNick:'');st.gar[i]=0;s.spawned=false;s.prog=0;flags();st.caps=(st.caps||0)+1;
+  const s=S[i],from=st.owners[i];dipHit(from,25,true);setOwner(i,st.you,net?myNick:'');st.gar[i]=0;s.spawned=false;s.prog=0;flags();st.caps=(st.caps||0)+1;
   const add=(st.you==='A'?2:1)+(s.type==='C'?1:0);st.silver+=PLUN[s.type];st.followers=Math.min(12,npcs.filter(n=>n.kind==='ally'&&!n.dead).length+add);syncFollowers();
   toast(s.type==='C'?'The kingdom seat of '+s.name+' is yours':s.name+' is yours','You plunder '+PLUN[s.type]+' silver and '+add+' new '+(add===1?'warrior joins':'warriors join')+' your warband. Its market is open to you.');
   hud();save();
@@ -718,7 +811,7 @@ function sendWar(fac,t,size){
 }
 function warOnYou(){
   if(st.raid||bands.some(b=>b.vsYou))return;
-  const rivals=MAIN.filter(f=>f!==st.you&&st.owners.includes(f));
+  const rivals=MAIN.filter(f=>f!==st.you&&st.owners.includes(f)&&atWar(f));
   const mine=S.filter((s,i)=>st.owners[i]===st.you&&Math.hypot(s.x-player.x,s.z-player.z)>60);
   if(!rivals.length||!mine.length)return;
   const opts=[];for(const f of rivals)for(const s of mine){let d=1e9;S.forEach((o,i)=>{if(st.owners[i]===f)d=Math.min(d,Math.hypot(o.x-s.x,o.z-s.z))});opts.push({f,s,d:d*(0.7+Math.random()*.6)})}
@@ -742,6 +835,7 @@ function spawnPatrol(fac){
 }
 function rob(b){
   if(b.robbed||b.kind!=='merchant')return;b.robbed=true;b.members.forEach(m=>m.peace=false);
+  if(!atWar(b.fac)){declareWar(b.fac,true);return}
   st.infamy=Math.min(5,(st.infamy||0)+1);
   toast('You fall on '+b.name+'\'s caravan','Cut the merchant down before they escape with the '+b.goods+'. Word will spread: markets charge you more.');hud();
 }
@@ -842,7 +936,7 @@ function update(dt){
   player.m.g.visible=true;
   if(player.atk>0){player.atk-=dt;if(!player.hit&&player.atk<.2){player.hit=true;
     const inArc=n=>{if(n.dead||n.fac===st.you||n.kind==='civ')return false;const dx=n.x-player.x,dz=n.z-player.z,d=Math.hypot(dx,dz);return d<=WP[st.gear.w].r&&((dx*Math.sin(player.a)+dz*Math.cos(player.a))/(d||1)>=.15||d<=1)};
-    let hits=npcs.filter(n=>inArc(n)&&!n.peace);if(!hits.length){hits=npcs.filter(n=>inArc(n)&&n.peace);if(hits.length&&hits[0].band)rob(hits[0].band)}
+    let hits=npcs.filter(n=>inArc(n)&&!n.peace&&atWar(n.fac));if(!hits.length){hits=npcs.filter(n=>inArc(n)&&n.peace&&n.band&&n.band.kind==='merchant');if(hits.length&&hits[0].band)rob(hits[0].band)}
     for(const n of hits){const dx=n.x-player.x,dz=n.z-player.z,d=Math.hypot(dx,dz);
       n.hp-=34*WP[st.gear.w].d*(st.you==='V'?1.25:1)*(player.buff&&player.buff.t>0?1+player.buff.m:1);n.x+=dx/(d||1)*.8;n.z+=dz/(d||1)*.8;n.flash=.15;if(n.hp<=0){st.kills=(st.kills||0)+1;kill(n)}}}}
   player.hurtT+=dt;if(player.hurtT>4)player.hp=Math.min(pMax(),player.hp+dt*4);
@@ -861,7 +955,7 @@ function update(dt){
     st.infT=(st.infT||0)+1;if(st.infT>=3){st.infT=0;if(st.infamy>0)st.infamy--}
     coin('Tribute +'+inc+', wages −'+paid);hud();save()}
   // nearest market you own
-  nearMarket=-1;if(!player.sail)S.forEach((s,i)=>{if(st.owners[i]===st.you&&Math.hypot(s.mx-player.x,s.mz+1.2-player.z)<4.5)nearMarket=i});
+  nearMarket=-1;if(!player.sail)S.forEach((s,i)=>{if((st.owners[i]===st.you||relOf(st.owners[i])==='ally')&&Math.hypot(s.mx-player.x,s.mz+1.2-player.z)<4.5)nearMarket=i});
   nearCiv=null;if(!player.sail&&nearMarket<0){let bd=3.4;for(const n of npcs){if(n.kind!=='civ'||n.dead||n.scared>0)continue;const dd=Math.hypot(n.x-player.x,n.z-player.z);if(dd<bd){bd=dd;nearCiv=n}}}
   nearBoard=-1;if(!player.sail)S.forEach((s,i)=>{if(Math.hypot(s.bx-player.x,s.bz+.9-player.z)<2.6)nearBoard=i});
   if(nearBoard>=0){nearMarket=-1;nearCiv=null}
@@ -883,13 +977,16 @@ function update(dt){
       n.peace=true;n.civ=D;n.slot=k;n.ph0=Math.random()*6;n.hp=n.max=40;civGoal(n)})}
     if(s.civOn&&d>140){s.civOn=false;npcs.forEach(n=>{if(n.kind==='civ'&&n.home===i)removeNpc(n)});npcs=npcs.filter(n=>!n.gone)}
     if(!own&&!s.spawned){s.reg=(s.reg||0)+dt;if(s.reg>30){s.reg=0;st.gar[i]=Math.min(GAR[s.type]+1,st.gar[i]+1)}}
-    if(!own&&s.spawned&&d<s.R){const left=npcs.filter(n=>n.kind==='def'&&n.home===i&&!n.dead).length;capS={s,left};if(!left){s.prog=(s.prog||0)+dt/4;if(s.prog>=1)capture(i)}}
+    if(!own&&s.spawned&&d<s.R&&!atWar(st.owners[i]))capS={s,peace:true};
+    else if(!own&&s.spawned&&d<s.R){const left=npcs.filter(n=>n.kind==='def'&&n.home===i&&!n.dead).length;capS={s,left};if(!left){s.prog=(s.prog||0)+dt/4;if(s.prog>=1)capture(i)}}
     else if(s.prog)s.prog=Math.max(0,s.prog-dt/3);
   });
-  if(capS&&st.owners[capS.s.i]!==st.you){$('cap').style.display='block';$('capt').textContent=capS.left?'Defeat the garrison of '+capS.s.name+': '+capS.left+' left':'Hold the ground to take '+capS.s.name;$('capb').style.width=(capS.left?0:capS.s.prog*100)+'%'}else $('cap').style.display='none';
+  if(capS&&capS.peace){const o=st.owners[capS.s.i];$('cap').style.display='block';$('capt').textContent=(relOf(o)==='ally'?'Allied with ':'At peace with ')+F[o].name+'. Declare war to take '+capS.s.name;$('capb').style.width='0%'}
+  else if(capS&&st.owners[capS.s.i]!==st.you){$('cap').style.display='block';$('capt').textContent=capS.left?'Defeat the garrison of '+capS.s.name+': '+capS.left+' left':'Hold the ground to take '+capS.s.name;$('capb').style.width=(capS.left?0:capS.s.prog*100)+'%'}else $('cap').style.display='none';
   // npcs
-  netTick(dt);heroTick(dt);bandsTick(dt);
+  netTick(dt);heroTick(dt);bandsTick(dt);dipTick(dt);
   const allies=npcs.filter(n=>n.kind==='ally'&&!n.dead),rivalMen=npcs.filter(m=>!m.dead&&(m.hero||m.mate)&&m.fac!==st.you),armedP=(player.sail?[]:[player]).concat(npcs.filter(m=>!m.dead&&!m.peace&&m.kind!=='civ'&&m.role!=='merchant'),ghostList()),friends=npcs.filter(n=>!n.dead&&n.fac===st.you&&n.role!=='merchant'&&n.kind!=='civ'),peaceful=npcs.filter(n=>!n.dead&&n.kind!=='civ'&&(n.peace||n.role==='merchant'&&n.fac===st.you)),fighting=npcs.filter(n=>!n.dead&&n.eng&&n.kind!=='civ'),foeCands=player.sail?friends:[player,...friends],gl=ghostList();
+  const anyAlly=!net&&st.dip&&Object.values(st.dip).some(x=>x.r==='ally'),alliedMen=anyAlly?npcs.filter(m=>!m.dead&&m.kind!=='civ'&&m.role!=='merchant'&&relOf(m.fac)==='ally'):[],warMen=anyAlly?npcs.filter(m=>hostile(m)&&m.kind!=='civ'&&m.role!=='merchant'):[];
   let slot=0;
   for(const n of npcs){
     if(n.dead){n.deadT+=dt;n.m.g.rotation.x=Math.max(-PI/2,-n.deadT*5);n.m.g.position.y=n.y-Math.max(0,n.deadT-2.5)*.8;if(n.deadT>4)removeNpc(n);continue}
@@ -925,7 +1022,8 @@ function update(dt){
       if(tgt){tx=tgt.x;tz=tgt.z;spd=6.2}else [tx,tz,spd]=bandStep(n);
     }else{
       const home=n.home>=0?S[n.home]:null;let bd=n.eng?60:n.kind==='raid'?30:n.kind==='band'?24:22;
-      for(const c of(n.hero||n.mate?armedP:n.fac==='O'?foeCands.concat(peaceful,rivalMen,gl):foeCands.concat(rivalMen,gl))){if(c.fac===n.fac)continue;const d=Math.hypot(c.x-n.x,c.z-n.z);if(d<bd){bd=d;tgt=c}}
+      const rl=relOf(n.fac),cands=n.fac==='O'?foeCands.concat(peaceful,rivalMen,gl):n.hero||n.mate?armedP:rl==='war'?foeCands.concat(alliedMen,rivalMen,gl):rl==='ally'?warMen:rivalMen;
+      for(const c of cands){if(c.fac===n.fac)continue;if(rl!=='war'&&n.fac!=='O'&&(c===player||c.fac===st.you||relOf(c.fac)==='ally'&&rl==='ally'))continue;const d=Math.hypot(c.x-n.x,c.z-n.z);if(d<bd){bd=d;tgt=c}}
       if(n.kind==='def'&&Math.hypot(n.x-home.x,n.z-home.z)>48)tgt=null;
       n.eng=!!tgt;
       if(tgt){tx=tgt.x;tz=tgt.z;spd=6.2}
@@ -977,7 +1075,7 @@ function bandStep(n){
   const L=b.lead,k=b.members.indexOf(n),a=L.a+PI+(k-1.5)*.7,r=2.4+(k%2)*1.4,tx=L.x+Math.sin(a)*r,tz=L.z+Math.cos(a)*r,dd=Math.hypot(tx-n.x,tz-n.z);
   return[tx,tz,dd>1?Math.min(b.kind==='hero'?13:8,dd*1.5):0];
 }
-function kill(n){if(n.dead)return;n.dead=true;n.deadT=0;if(n.hero)heroDown(n.hero);else if(n.mate)n.mate.d.men=Math.max(0,n.mate.d.men-1);
+function kill(n){if(n.dead)return;n.dead=true;n.deadT=0;if(n.kind!=='civ'&&Math.hypot(n.x-player.x,n.z-player.z)<45)dipHit(n.fac,.8);if(n.hero)heroDown(n.hero);else if(n.mate)n.mate.d.men=Math.max(0,n.mate.d.men-1);
   if(n.role==='merchant'&&n.band){const b=n.band;b.dissolve=true;
     if(b.robbed){st.silver+=b.cargo;let extra='';if(b.item){const k=Math.min(PACKMAX-(st.pack[b.item]||0),3);if(k>0){st.pack[b.item]=(st.pack[b.item]||0)+k;extra=' and '+k+' '+PV.find(v=>v.k===b.item).n.toLowerCase()}}
       toast('You take the '+b.goods,'+'+b.cargo+' silver'+extra+'. Infamy '+st.infamy+': markets charge you '+st.infamy*10+'% more.');hud();save()}
@@ -1048,7 +1146,7 @@ function setRoute(h,i){
 function pickTarget(h){
   const n=h.npc,d=h.d;let best=-1,bs=1e9;
   const yourOk=!d.team&&!st.raid&&!bands.some(b=>b.vsYou)&&st.time-(st.heroRaidT||-999)>150&&(d.style==='bold'||Math.random()<.4);
-  S.forEach((s,i)=>{const o=st.owners[i];if(o===d.fac)return;if(o===st.you&&!yourOk)return;
+  S.forEach((s,i)=>{const o=st.owners[i];if(o===d.fac)return;if(o===st.you&&(!yourOk||!atWar(d.fac)))return;if(d.team&&!atWar(o))return;
     if(heroes.some(o2=>o2!==h&&o2.d.fac===d.fac&&o2.task&&o2.task.i===i))return;
     if(s.type==='C'&&d.men<5)return;
     const g=garOf(i);let sc=Math.hypot(s.x-n.x,s.z-n.z)+g*22-(ADJ[i].some(j=>st.owners[j]===d.fac)?40:0)-(o===st.you?40:0)+Math.random()*50;
@@ -1072,7 +1170,7 @@ function heroRaidWon(n){const h=n.hero,d=h.d,i=n.home;n.kind='band';n.home=-1;he
 function heroTake(h,i){
   const s=S[i],d=h.d,alive=h.band?h.band.members.filter(m=>!m.dead&&!m.gone).length:1;
   if(s.spawned)despawn(i);s.prog=0;
-  if(d.team){setOwner(i,st.you,d.name);st.gar[i]=0;flags();hud();toast(d.name+' takes '+s.name,'A '+TYPE[s.type]+' for the '+F[st.you].name+'. Its tribute is yours.');checkWin();save()}
+  if(d.team){dipHit(st.owners[i],15,true);setOwner(i,st.you,d.name);st.gar[i]=0;flags();hud();toast(d.name+' takes '+s.name,'A '+TYPE[s.type]+' for the '+F[st.you].name+'. Its tribute is yours.');checkWin();save()}
   else{setOwner(i,d.fac,d.name);st.gar[i]=Math.min(GAR[s.type]+1,Math.max(2,alive));flags();hud();}
   d.caps++;d.men=Math.min(7,d.men+2);for(let k=0;k<2;k++)if(h.band)addMate(h,h.npc.x,h.npc.z);
   h.task={k:'rest',i,t:45+Math.random()*30,here:true};h.band.pts=[[s.x+4,s.z+4]];h.band.idx=0;
@@ -1351,7 +1449,7 @@ function labels(){mlabel();hlabels();glabels();
     if(mode==='load'||d>150){L.d.style.display='none';return}
     v3.set(s.x,s.base+13,s.z).project(camera);if(v3.z>1){L.d.style.display='none';return}
     L.d.style.display='block';L.d.style.left=(v3.x*.5+.5)*innerWidth+'px';L.d.style.top=(-v3.y*.5+.5)*innerHeight+'px';
-    const o=st?st.owners[i]:KO[s.kingdom];L.d.style.color=F[o].col;L.sm.textContent=(st&&o===st.you?'Yours':F[o].name)+', '+TYPE[s.type];
+    const o=st?st.owners[i]:KO[s.kingdom];L.d.style.color=F[o].col;L.sm.textContent=(st&&o===st.you?'Yours':F[o].name)+', '+TYPE[s.type]+(st&&relOf(o)==='ally'?', allied':st&&relOf(o)==='peace'?', at peace':'');
     L.d.style.opacity=Math.min(1,(150-d)/40);});
 }
 const mm=$('mm'),mx=mm.getContext('2d'),mmBg=document.createElement('canvas');
@@ -1501,15 +1599,15 @@ function begin(s,online){
   npcs.forEach(removeNpc);npcs=[];S.forEach(x=>{x.spawned=false;x.prog=0});
   S.forEach(x=>{x.civOn=false;x.civs=null});talkTo=null;
   bands.forEach(b=>b.mule&&scene.remove(b.mule));bands=[];boats.forEach(o=>scene.remove(o.m));boats=[];patrolT=3;
-  st=s;st.raid=null;if(st.silver==null){st.silver=30;st.gear={w:st.you==='V'?'hand':'seax',s:0,a:0,h:0};st.pack={bread:2,ale:1};st.tribIn=45}feastT=0;makePlayer();flags();syncFollowers();hud();
+  st=s;st.raid=null;dipInit();if(st.silver==null){st.silver=30;st.gear={w:st.you==='V'?'hand':'seax',s:0,a:0,h:0};st.pack={bread:2,ale:1};st.tribIn=45}feastT=0;makePlayer();flags();syncFollowers();hud();
   player.a=0;yaw=PI;mode='play';$('ov').classList.add('hidden');initHeroes();
   if(!online){toast('The saga begins at '+S[F[st.you].home].name,'Find a banner that is not yours and take it.');save()}
 }
 function menu(){if(mode!=='play')return;mode='menu';
   dialog('<h2>Paused</h2><p>'+F[st.you].perk+'</p><div class="opts" style="margin:0 0 6px"><div><span>War-leaders on your side</span><div class="seg" data-o="team">'+[0,1,2,3].map(v=>'<button type="button" data-v="'+v+'"'+(st.mp.team===v?' class="on"':'')+'>'+v+'</button>').join('')+'</div></div>'+
-   '<div><span>Rival war-leaders for each other people</span><div class="seg" data-o="riv">'+[0,1,2].map(v=>'<button type="button" data-v="'+v+'"'+(st.mp.riv===v?' class="on"':'')+'>'+v+'</button>').join('')+'</div></div></div><p class="small">Changing this replaces every war-leader with fresh ones.'+(net?' Online, war-leaders are run by the world\'s host.':'')+'</p>'+(net?'<p class="small">Online on server \u201c'+esc(net.name)+'\u201d as '+esc(myNick)+', with '+[...ghosts.values()].filter(g=>!g.gh).length+' other '+([...ghosts.values()].filter(g=>!g.gh).length===1?'player':'players')+'.'+(net.host?' You are hosting the world.':'')+'</p>':'')+'<div class="btns"><button class="main" id="rs" type="button">Resume</button><button id="ng" type="button">New saga</button></div>');
+   '<div><span>Rival war-leaders for each other people</span><div class="seg" data-o="riv">'+[0,1,2].map(v=>'<button type="button" data-v="'+v+'"'+(st.mp.riv===v?' class="on"':'')+'>'+v+'</button>').join('')+'</div></div></div><p class="small">Changing this replaces every war-leader with fresh ones.'+(net?' Online, war-leaders are run by the world\'s host.':'')+'</p>'+(net?'<p class="small">Online on server \u201c'+esc(net.name)+'\u201d as '+esc(myNick)+', with '+[...ghosts.values()].filter(g=>!g.gh).length+' other '+([...ghosts.values()].filter(g=>!g.gh).length===1?'player':'players')+'.'+(net.host?' You are hosting the world.':'')+'</p>':'')+'<div class="btns"><button class="main" id="rs" type="button">Resume</button>'+(net?'':'<button id="dipB" type="button">Diplomacy</button>')+'<button id="ng" type="button">New saga</button></div>');
   $('dlg').querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{const o=b.parentNode.dataset.o,v=+b.dataset.v;if(st.mp[o]===v)return;st.mp[o]=v;mpSet[o]=v;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));resetHeroes()});
-  $('rs').onclick=resume;$('ng').onclick=()=>{save();picker()}}
+  $('rs').onclick=resume;$('ng').onclick=()=>{save();picker()};if($('dipB'))$('dipB').onclick=()=>{mode='play';openDip()}}
 function resume(){mode='play';talkTo=null;$('ov').classList.add('hidden');$('dlg').classList.remove('shop')}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)menu()});
 

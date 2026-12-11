@@ -17,6 +17,7 @@ It's a single HTML file. Open `index.html` in a browser to play. It loads three.
 | Trade at a market | E | Trade button |
 | Talk to a villager | T | Talk button |
 | War-leaders follow you / spread out | G | Follow me button |
+| Diplomacy | K | Menu, then Diplomacy |
 | Scoreboard | E at a notice board, or hold Tab anywhere | Read button at a notice board |
 | Eat or drink | 1–5 | Tap the pack bar |
 | Menu | Esc | Menu button |
@@ -104,6 +105,43 @@ Walk up to a villager and press **T** (or tap **Talk**) to speak with them:
   - Infamy raises the price.
   - Stock is limited and refills as they work.
 - Their greeting depends on whose land you're in and on your infamy.
+
+## Diplomacy
+
+Press **K** (or open the **Menu** and tap **Diplomacy**) to deal with every other people: the two rival peoples and the kingdoms of Northumbria, Mercia, Kent, the Britons and the Gaels. Everyone starts at war with you.
+
+- **War:** their warriors fight you and your men, and you can take their land.
+- **Peace:**
+  - Neither side fights or raids the other.
+  - You can't take their settlements while the peace holds. Walk into one and you're told to declare war first.
+- **Alliance:**
+  - Their warriors fight your enemies when they're nearby.
+  - Their markets open to you.
+  - Their war-leaders, if they have any, won't raid you.
+
+**Making a deal:**
+
+- **Offer peace:** send an envoy. You can make the offer sweeter with 50 silver. If they refuse, they won't hear another envoy for a minute.
+- **Propose alliance:** possible once a peace has held for two minutes and they like you enough.
+- **Gift 25 silver:** improves their mood.
+- **Declare war:** you can break a treaty at any time. Breaking a young peace or an alliance makes every people trust you less.
+
+**Mood:** each people's mood runs from Hateful to Warm. The panel tells you whether an offer is likely to work.
+- These make it worse:
+  - taking their land
+  - killing their warriors
+  - your infamy
+- They're more willing to make peace when you're stronger than them or have just taken one of their settlements.
+- The rival peoples are harder to win over than the kingdoms.
+
+**They act too:**
+- A people losing to you may send an envoy asking for peace, sometimes with tribute in silver.
+- A friendly people at peace may propose an alliance.
+- A people that comes to hate you may declare war.
+- An ally whose mood sours ends the alliance.
+- Robbing a caravan of a people you're at peace with means war.
+
+Diplomacy is for single-player games. Online, everyone is at war.
 
 ## War-leaders
 
