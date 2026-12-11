@@ -216,13 +216,13 @@ body.touch .purse{font-size:13px}
 <div class="hud panel" id="raid"></div>
 <div class="hud panel" id="prompt"></div>
 <div class="hud" id="qb"></div>
-<div class="hud" id="chat" style="display:none"><div id="chatLog" aria-live="polite"></div><div id="chatBar"><button type="button" data-c="follow" id="cFollow">Follow me</button><button type="button" data-c="sb">Scores</button><button type="button" data-c="chat">Chat</button></div><input id="chatIn" class="hide" maxlength="120" autocomplete="off" placeholder="Say something, Enter to send" aria-label="Chat message"></div>
+<div class="hud" id="chat" style="display:none"><div id="chatLog" aria-live="polite"></div><div id="chatBar"><button type="button" data-c="follow" id="cFollow">Follow me</button><button type="button" data-c="chat">Chat</button></div><input id="chatIn" class="hide" maxlength="120" autocomplete="off" placeholder="Say something, Enter to send" aria-label="Chat message"></div>
 <div class="hud panel" id="sb"></div>
 <div class="hud panel" id="cap"><div id="capt">Taking</div><div class="hp"><i id="capb" style="width:0"></i></div></div>
-<div class="hud panel" id="help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move, drag to look, click or <kbd>F</kbd> to strike, <kbd>Shift</kbd> run, <kbd>Space</kbd> jump, <kbd>M</kbd> map, <kbd>E</kbd> trade at your markets, <kbd>T</kbd> talk to villagers, <kbd>1</kbd>–<kbd>5</kbd> eat or drink, <kbd>G</kbd> teammates follow, <kbd>Enter</kbd> chat, <kbd>Tab</kbd> scores, <kbd>Esc</kbd> menu. Walk into the sea to sail.</div>
+<div class="hud panel" id="help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move, drag to look, click or <kbd>F</kbd> to strike, <kbd>Shift</kbd> run, <kbd>Space</kbd> jump, <kbd>M</kbd> map, <kbd>E</kbd> trade at your markets or read a notice board, <kbd>T</kbd> talk to villagers, <kbd>1</kbd>–<kbd>5</kbd> eat or drink, <kbd>G</kbd> teammates follow, <kbd>Enter</kbd> chat, <kbd>Tab</kbd> scores anywhere, <kbd>Esc</kbd> menu. Walk into the sea to sail.</div>
 <canvas class="hud" id="mm" width="336" height="440" aria-label="Minimap"></canvas>
 <div id="pad"><div id="knob"></div></div>
-<div id="tbtn"><button type="button" id="tAtk">Strike</button><button type="button" id="tRun">Run</button><button type="button" id="tTrade" class="hide">Trade</button><button type="button" id="tTalk" class="hide">Talk</button><button type="button" id="tMenu">Menu</button></div>
+<div id="tbtn"><button type="button" id="tAtk">Strike</button><button type="button" id="tRun">Run</button><button type="button" id="tTrade" class="hide">Trade</button><button type="button" id="tRead" class="hide">Read</button><button type="button" id="tTalk" class="hide">Talk</button><button type="button" id="tMenu">Menu</button></div>
 <div class="ov" id="ov"><div class="dlg" id="dlg"><h2>Longship Saga</h2><p id="loadmsg">Raising the island from the sea…</p></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -333,6 +333,11 @@ for(const s of S){
    for(let k=0;k<4;k++){const aw=mesh(box(.8,.08,1.9),mat(k%2?'#efe2c0':'#b8382c'),-1.2+k*.8,2.65,.3,g);aw.rotation.x=-.25}
    mesh(new T.CylinderGeometry(.3,.3,.5,8),mat('#9a6b3a'),-.9,1.25,.3,g);mesh(box(.6,.3,.4),mat('#d9c48a'),.6,1.15,.3,g);
    colliders.push({x:s.mx,z:s.mz+.3,c:1,s:0,hx:1.6,hz:.6})}
+  {s.bx=s.mx+5;s.bz=s.mz;const y=getH(s.bx,s.bz),g=new T.Group();g.position.set(s.bx,y,s.bz);scene.add(g);
+   for(const a of[-.9,.9])mesh(box(.16,2.6,.16),mat('#4a3826'),a,1.3,0,g);
+   mesh(box(2.1,1.3,.12),mat('#7a5534'),0,1.75,0,g);mesh(box(2.5,.12,.5),mat('#5a4026'),0,2.65,.05,g);
+   for(let k=0;k<4;k++)mesh(box(.42,.52,.02),mat(k%2?'#efe2c0':'#e2cf9e'),-.72+k*.48,1.75+(k%2?.1:-.08),.08,g);
+   colliders.push({x:s.bx,z:s.bz,c:1,s:0,hx:1.1,hz:.25})}
   const fx=s.x+(s.type==='C'?6:0),fz=s.z+(s.type==='C'?6:0),fy=getH(fx,fz);
   mesh(new T.CylinderGeometry(.12,.15,10,6),mat('#4a3826'),fx,fy+5,fz);
   s.flagMat=new T.MeshLambertMaterial({color:'#888',side:T.DoubleSide});
@@ -551,7 +556,7 @@ const hirePrice=()=>P(30+5*npcs.filter(n=>n.kind==='ally'&&!n.dead).length),feas
 const pMax=()=>100+ARM[st.gear.a].hp+HLM[st.gear.h].hp;
 
 // ---------- state ----------
-let lastHit=null,nearCiv=null,talkTo=null,nearMarket=-1,feastT=0,shopTab='arms',shopAt=-1;
+let lastHit=null,nearCiv=null,talkTo=null,nearMarket=-1,nearBoard=-1,sbBoard=false,feastT=0,shopTab='arms',shopAt=-1;
 let st=null,mode='load',npcs=[],player=null,ptime=0,keys={},yaw=.6,pitch=.38,camD=8,toastT=0,saveT=0,mmT=0,touchMove={x:0,y:0},runToggle=false,demoA=0;
 const you=()=>st.you;
 function fresh(f){
@@ -610,7 +615,7 @@ addEventListener('keydown',e=>{
   const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=true;
   if(mode!=='play'){if(k==='Escape'&&(mode==='menu'||mode==='shop'||mode==='talk'))resume();return}
   if(k==='f'||k==='j')attack();
-  if(k==='e'&&nearMarket>=0)openShop(nearMarket);
+  if(k==='e'&&nearBoard>=0)readBoard();else if(k==='e'&&nearMarket>=0)openShop(nearMarket);
   if(k==='t'&&nearCiv)openTalk(nearCiv);
   if(k>='1'&&k<='5')use(PV[+k-1].k);
   if(k==='m')$('mm').classList.toggle('big');
@@ -619,7 +624,7 @@ addEventListener('keydown',e=>{
   if(k==='Escape')menu();
   if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k))e.preventDefault();
 });
-addEventListener('keyup',e=>{if(e.key==='Tab'&&!sbPin){sbOn=false;$('sb').style.display='none'}keys[e.key.length===1?e.key.toLowerCase():e.key]=false});
+addEventListener('keyup',e=>{if(e.key==='Tab'&&!sbBoard)closeSb();keys[e.key.length===1?e.key.toLowerCase():e.key]=false});
 addEventListener('blur',()=>{keys={}});
 const cv=renderer.domElement;let drag=null;
 cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!document.body.classList.contains('touch')){document.body.classList.add('touch');if(st)hud()}drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now()};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
@@ -637,6 +642,9 @@ $('tRun').addEventListener('click',()=>{runToggle=!runToggle;$('tRun').classList
 $('tMenu').addEventListener('click',()=>menu());
 $('tTalk').addEventListener('click',()=>{if(nearCiv)openTalk(nearCiv)});
 $('tTrade').addEventListener('click',()=>{if(nearMarket>=0)openShop(nearMarket)});
+$('tRead').addEventListener('click',e=>{e.currentTarget.blur();if(sbBoard)closeSb();else if(nearBoard>=0)readBoard()});
+function readBoard(){if(mode!=='play')return;if(sbBoard){closeSb();return}sbOn=sbBoard=true;renderSb();$('tRead').textContent='Close'}
+function closeSb(){sbOn=sbBoard=sbPin=false;$('sb').style.display='none';renderChat()}
 $('mm').addEventListener('click',()=>$('mm').classList.toggle('big'));
 
 function attack(){if(mode!=='play'||!player||player.atk>0||player.sail)return;player.atk=.38;player.hit=false;if(net)net.as++}
@@ -851,8 +859,12 @@ function update(dt){
   // nearest market you own
   nearMarket=-1;if(!player.sail)S.forEach((s,i)=>{if(st.owners[i]===st.you&&Math.hypot(s.mx-player.x,s.mz+1.2-player.z)<4.5)nearMarket=i});
   nearCiv=null;if(!player.sail&&nearMarket<0){let bd=3.4;for(const n of npcs){if(n.kind!=='civ'||n.dead||n.scared>0)continue;const dd=Math.hypot(n.x-player.x,n.z-player.z);if(dd<bd){bd=dd;nearCiv=n}}}
-  $('prompt').style.display=nearMarket>=0||nearCiv?'block':'none';$('tTrade').classList.toggle('hide',nearMarket<0);$('tTalk').classList.toggle('hide',!nearCiv);
+  nearBoard=-1;if(!player.sail)S.forEach((s,i)=>{if(Math.hypot(s.bx-player.x,s.bz+.9-player.z)<2.6)nearBoard=i});
+  if(nearBoard>=0){nearMarket=-1;nearCiv=null}
+  if(sbBoard&&nearBoard<0)closeSb();
+  $('prompt').style.display=nearMarket>=0||nearCiv||(nearBoard>=0&&!sbBoard)?'block':'none';$('tTrade').classList.toggle('hide',nearMarket<0);$('tRead').classList.toggle('hide',nearBoard<0);$('tRead').textContent=sbBoard?'Close':'Read';$('tTalk').classList.toggle('hide',!nearCiv);
   if(nearCiv)$('prompt').textContent=(document.body.classList.contains('touch')?'Tap Talk to speak with ':'Press T to talk to ')+nearCiv.civ.name+', '+(nearCiv.civ.role==='fisher'?'a fisher':'a farmer');
+  if(nearBoard>=0)$('prompt').textContent=document.body.classList.contains('touch')?'Tap Read to see the notice board':'Press E to read the notice board';
   if(nearMarket>=0)$('prompt').textContent=document.body.classList.contains('touch')?'Tap Trade to visit the '+S[nearMarket].name+' market':'Press E to trade at the '+S[nearMarket].name+' market';
   animate(player,dt,moving&&!player.sail,run?1.6*5:5);
   if(player.sail){player.m.lL.rotation.x=player.m.lR.rotation.x=0}
@@ -1032,7 +1044,7 @@ function closeChat(){chatOpen=false;const I=$('chatIn');I.blur();I.classList.add
 $('chatIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){const t=$('chatIn').value.trim();closeChat();if(t)said(t)}else if(e.key==='Escape')closeChat()});
 $('chatIn').addEventListener('blur',()=>{if(chatOpen)setTimeout(()=>{if(document.activeElement!==$('chatIn')&&chatOpen)closeChat()},150)});
 $('chatBar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||mode!=='play')return;b.blur();const c=b.dataset.c;
-  if(c==='follow')toggleFollow();else if(c==='chat')openChat();else if(c==='sb'){sbPin=!sbPin;sbOn=sbPin;$('sb').style.display=sbOn?'block':'none';if(sbOn)renderSb();b.classList.toggle('on',sbPin)}});
+  if(c==='follow')toggleFollow();else if(c==='chat')openChat();});
 function said(text){
   addLine('You',F[st.you].col,text);
   if(net){net.ch.push({k:++net.chk,t:text.slice(0,100)});net.ch=net.ch.slice(-3);net.r.presence({ch:net.ch}).catch(()=>{})}
@@ -1200,10 +1212,10 @@ function renderSb(){
   const rows=[{name:net?myNick+' (you)':'You',fac:st.you,team:true,caps:st.caps||0,kills:st.kills||0,deaths:st.deaths||0,men:npcs.filter(n=>n.kind==='ally'&&!n.dead).length,doing:player.sail?'At sea':'Playing',me:true}]
     .concat(netRows()).concat(heroes.map(h=>({name:h.d.name,fac:h.d.fac,team:h.d.team,caps:h.d.caps,kills:h.d.kills,deaths:h.d.deaths,men:h.band?h.band.members.filter(m=>!m.dead&&m!==h.npc).length:0,doing:heroDoing(h)})));
   rows.sort((a,b)=>(a.team===b.team?0:a.team?-1:1)||(a.fac<b.fac?-1:a.fac>b.fac?1:0)||b.caps-a.caps);
-  $('sb').innerHTML='<h3>Players'+(net?' on server “'+esc(net.name)+'”':'')+'</h3><div class="lands">'+MAIN.map(f=>'<span style="color:'+F[f].col+'"><b>'+F[f].name+'</b> '+(cnt[f]||0)+' settlements</span>').join('')+'<span>Others '+S.filter((_,i)=>!MAIN.includes(st.owners[i])).length+'</span></div>'+
+  $('sb').innerHTML='<h3>'+(sbBoard&&nearBoard>=0?'Notice board, '+esc(S[nearBoard].name):'Players'+(net?' on server “'+esc(net.name)+'”':''))+'</h3><div class="lands">'+MAIN.map(f=>'<span style="color:'+F[f].col+'"><b>'+F[f].name+'</b> '+(cnt[f]||0)+' settlements</span>').join('')+'<span>Others '+S.filter((_,i)=>!MAIN.includes(st.owners[i])).length+'</span></div>'+
     '<table><tr><th>Player</th><th>People</th><th class="n">Taken</th><th class="n">Kills</th><th class="n">Deaths</th><th class="n">Warband</th><th>Doing</th></tr>'+
     rows.map(r=>'<tr'+(r.me?' class="me"':'')+'><td><b style="color:'+F[r.fac].col+'">'+esc(r.name)+'</b>'+(r.human?' <small>(player)</small>':r.me?'':' <small>(AI)</small>')+'</td><td>'+F[r.fac].name+(r.team&&!r.me?' (team)':'')+'</td><td class="n">'+r.caps+'</td><td class="n">'+r.kills+'</td><td class="n">'+r.deaths+'</td><td class="n">'+r.men+'</td><td>'+esc(r.doing)+'</td></tr>').join('')+'</table>'+
-    '<p class="small" style="margin:8px 0 0">'+(document.body.classList.contains('touch')?'Tap Scores to close.':'Release Tab to close.')+'</p>';
+    '<p class="small" style="margin:8px 0 0">'+(sbBoard?(document.body.classList.contains('touch')?'Tap Close or walk away to close.':'Press E or walk away to close.'):'Release Tab to close.')+'</p>';
   $('sb').style.display='block';
 }
 setInterval(()=>{if(sbOn&&mode==='play')renderSb()},1000);
@@ -1533,7 +1545,7 @@ $('dlg').addEventListener('click',e=>{
 // ---------- menus ----------
 function dialog(h){$('dlg').classList.remove('shop');$('dlg').innerHTML=h;$('ov').classList.remove('hidden')}
 function picker(){
-  leaveOnline();mode='pick';$('chat').style.display='none';sbOn=sbPin=false;$('sb').style.display='none';heroes.forEach(h=>h.lab.style.display='none');let saved=null;try{saved=JSON.parse(localStorage.getItem('lss-save')||'null')}catch(e){}
+  leaveOnline();mode='pick';$('chat').style.display='none';sbOn=sbPin=sbBoard=false;$('sb').style.display='none';heroes.forEach(h=>h.lab.style.display='none');let saved=null;try{saved=JSON.parse(localStorage.getItem('lss-save')||'null')}catch(e){}
   if(saved&&(!saved.owners||saved.owners.length!==S.length))saved=null;
   dialog('<h2>Choose your people</h2><p>Walk, ride the waves and fight your way across the island. Defeat a garrison, hold its ground, and the settlement is yours. Every banner on the island can be taken.</p>'+
    '<div id="onl"></div><div class="opts" style="margin-bottom:14px"><div><span>AI teammates on your side</span><div class="seg" data-o="team">'+[0,1,2,3].map(v=>'<button type="button" data-v="'+v+'"'+(mpSet.team===v?' class="on"':'')+'>'+v+'</button>').join('')+'</div></div>'+

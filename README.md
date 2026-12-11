@@ -18,7 +18,7 @@ It's a single HTML file. Open `index.html` in a browser to play. It loads three.
 | Talk to a villager | T | Talk button |
 | Teammates follow you / spread out | G | Follow me button |
 | Chat | Enter | Chat button |
-| Scoreboard | Hold Tab | Scores button |
+| Scoreboard | E at a notice board, or hold Tab anywhere | Read button at a notice board |
 | Eat or drink | 1–5 | Tap the pack bar |
 | Menu | Esc | Menu button |
 
@@ -141,7 +141,7 @@ You can change these from the pause menu at any time; doing so replaces everyone
   - Put a teammate's name in the message to order only that player.
 - Rivals may answer trash talk.
 
-**Scoreboard:** hold **Tab** (or tap **Scores**) to see each people's land, and every player's captures, kills, deaths, warband size and what they're doing right now.
+**Scoreboard:** every village, town and hall has a **notice board** beside its market. Walk up to it and press **E** (or tap **Read**) to see each people's land, and every player's captures, kills, deaths, warband size and what they're doing right now. Walk away to close it. On a computer you can also hold **Tab** anywhere.
 
 ## Online with friends
 
