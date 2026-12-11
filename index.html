@@ -120,7 +120,91 @@ body.touch #help{display:none}
 .seg{display:flex;gap:4px}
 .seg button{min-width:48px;padding:0 12px}
 .seg button.on{background:#f3e6c4;color:#13232c}
-@media(max-width:640px){#chat{top:auto;bottom:296px;width:calc(100vw - 120px)}#chatLog div{font-size:13px}#sb td:nth-child(6),#sb th:nth-child(6){display:none}#sb{font-size:13px}.picks{grid-template-columns:minmax(0,1fr)}.dlg h2{font-size:34px}#mm{width:120px;height:157px}#tbtn{bottom:190px}#qb{left:12px;transform:none;bottom:170px;flex-wrap:wrap;max-width:calc(100vw - 120px)}#qb button{min-width:52px;min-height:48px}#prompt{bottom:auto;top:130px}#tr .row{display:none}#tr{padding:6px 10px}#tl{width:min(200px,calc(100vw - 150px))}#tl .who{font-size:20px}#toast{font-size:21px;top:200px}}
+@media(max-width:640px){.picks{grid-template-columns:minmax(0,1fr)}.dlg h2{font-size:34px}#sb td:nth-child(6),#sb th:nth-child(6){display:none}}
+/* ---------- phones and tablets: compact layout, everything in its own place ---------- */
+body.touch .panel{padding:6px 9px;border-radius:10px}
+body.touch #tl{top:8px;left:8px;width:auto;max-width:min(200px,52vw)}
+body.touch #tl .who{font-size:17px}
+body.touch .hp{height:6px;margin:4px 0 3px;border-radius:3px}
+body.touch #band{display:inline;font-size:12px}
+body.touch #tl .purse{display:inline-flex;margin:0 0 0 8px;font-size:12px;gap:3px}
+body.touch .purse b{font-size:14px}
+body.touch #coin,body.touch #buff,body.touch #inf{font-size:11px;min-height:0}
+body.touch #tr{top:8px;right:8px;padding:5px 9px}
+body.touch #tr .row{display:none}
+body.touch #ctot{font-size:12px}
+body.touch #toast{top:172px;font-size:17px;width:min(420px,88vw)}
+body.touch #toast small{font-size:12.5px;margin-top:2px}
+body.touch #raid{top:76px;left:8px;right:8px;transform:none;font-size:12px;padding:4px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.touch #cap{top:108px;bottom:auto;width:min(260px,70vw);font-size:12px;padding:4px 8px}
+body.touch #cap .hp{margin:3px 0 1px}
+body.touch #prompt{top:auto;bottom:300px;font-size:13px;padding:5px 10px;max-width:60vw}
+body.touch #pad{left:14px;bottom:14px;width:110px;height:110px}
+body.touch #knob{width:42px;height:42px;left:34px;top:34px}
+body.touch #tbtn{right:8px;bottom:146px;gap:8px}
+body.touch #tbtn button{width:56px;height:56px;font-size:12px}
+body.touch #mm{width:96px;height:126px;right:8px;bottom:8px;border-radius:10px}
+body.touch #mm.big{width:min(70vh,92vw);height:auto;right:50%;bottom:50%}
+body.touch #qb{left:8px;bottom:134px;transform:none;gap:4px;flex-wrap:nowrap;max-width:none}
+body.touch #qb button{min-width:42px;min-height:42px;width:42px;padding:2px;font-size:10px;border-radius:8px}
+body.touch #qb button b{font-size:13px}
+body.touch #qb button i{display:none}
+body.touch #chat{left:8px;top:auto;bottom:182px;width:calc(100vw - 88px);max-width:340px}
+body.touch #chatLog div{font-size:12px;padding:2px 6px;margin-bottom:2px}
+body.touch #chatBar{gap:4px;margin-top:2px}
+body.touch #chatBar button{min-height:30px;font-size:12px;padding:0 9px;border-radius:8px}
+body.touch #chatIn{min-height:34px;font-size:14px}
+body.touch #sb{top:8px;width:96vw;max-height:calc(100vh - 160px);overflow-y:auto;padding:8px}
+body.touch #sb h3{font-size:19px}
+body.touch #sb table{font-size:11.5px}
+body.touch #sb td,body.touch #sb th{padding:3px 4px}
+body.touch #sb .lands{font-size:12px}
+body.touch .lab{font-size:12px}
+body.touch .lab small{font-size:10px}
+body.touch .lab .hb{width:44px;height:4px}
+body.touch .lab.hl{padding:1px 6px 3px}
+body.touch #mlab{width:200px!important}
+body.touch .ov{padding:8px}
+body.touch .dlg{padding:14px;border-radius:12px}
+body.touch .dlg h2{font-size:26px}
+body.touch .dlg p{font-size:14px;margin-bottom:10px}
+body.touch .picks{gap:6px}
+body.touch .pick{padding:8px 10px;gap:2px}
+body.touch .pick strong{font-size:20px}
+body.touch .pick small{font-size:12.5px}
+body.touch .opts{gap:8px 16px;margin-top:8px}
+body.touch .opts span{font-size:12.5px;margin-bottom:3px}
+body.touch .seg button,body.touch .btns button{min-height:36px;font-size:14px}
+body.touch .seg button{min-width:40px;padding:0 10px}
+body.touch .txt{min-height:36px;width:150px;font-size:14px}
+body.touch .srvs button{min-height:32px;font-size:12.5px}
+body.touch .btns{margin-top:8px}
+body.touch .tabs button{min-height:34px;font-size:13px;padding:0 10px}
+body.touch .goods{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;max-height:52vh}
+body.touch .good{padding:7px 9px}
+body.touch .good h4{font-size:14px}
+body.touch .good p{font-size:12px}
+body.touch .good button{min-height:34px;font-size:13px}
+body.touch .say{font-size:15px;margin:4px 0 8px}
+body.touch .purse{font-size:13px}
+/* landscape phones: short screens */
+@media (orientation:landscape) and (max-height:520px){
+  body.touch #tl{max-width:220px}
+  body.touch #raid{top:8px;left:50%;right:auto;transform:translateX(-50%);max-width:34vw}
+  body.touch #cap{top:40px}
+  body.touch #toast{top:98px;width:min(420px,46vw)}
+  body.touch #prompt{bottom:60px}
+  body.touch #pad{left:10px;bottom:10px;width:100px;height:100px}
+  body.touch #knob{left:29px;top:29px}
+  body.touch #tbtn{right:96px;bottom:8px;display:grid;grid-template-columns:52px 52px;gap:6px;align-items:end}
+  body.touch #tbtn button{width:52px;height:52px}
+  body.touch #mm{width:80px;height:105px}
+  body.touch #qb{left:50%;bottom:8px;transform:translateX(-50%)}
+  body.touch #qb button{width:40px;min-width:40px;min-height:40px}
+  body.touch #chat{top:116px;bottom:auto;width:min(300px,36vw)}
+  body.touch #sb{max-height:calc(100vh - 16px)}
+  body.touch .picks{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
@@ -144,6 +228,7 @@ body.touch #help{display:none}
 <script>
 {
 const $=id=>document.getElementById(id);
+if(window.matchMedia&&matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
 if(!window.THREE){$('loadmsg').textContent='The 3D engine could not load. Check your connection and reload the page.';throw new Error('three missing')}
 const T=THREE,PI=Math.PI;
 const F={
@@ -501,7 +586,7 @@ function hud(){
   $('who').textContent=F[st.you].name;
   const own=S.filter((s,i)=>st.owners[i]===st.you),c=t=>own.filter(s=>s.type===t).length;
   $('cv').textContent=c('V');$('ct').textContent=c('T');$('ck').textContent=c('C');$('ctot').textContent=own.length+' of 27 settlements';
-  const f=npcs.filter(n=>n.kind==='ally'&&!n.dead).length;$('band').textContent='Warband: '+f+(f===1?' sworn follower':' sworn followers');
+  const f=npcs.filter(n=>n.kind==='ally'&&!n.dead).length;$('band').textContent=document.body.classList.contains('touch')?f+(f===1?' follower':' followers'):'Warband: '+f+(f===1?' sworn follower':' sworn followers');
   $('silver').textContent=st.silver;$('inf').textContent=st.infamy?'Infamy '+st.infamy+': prices +'+st.infamy*10+'%':'';
   $('qb').innerHTML=PV.map((v,i)=>'<button type="button" data-use="'+v.k+'"'+((st.pack[v.k]||0)?'':' disabled')+' aria-label="'+v.n+'"><i>'+(i+1)+'</i>'+v.s+'<b>'+(st.pack[v.k]||0)+'</b></button>').join('');
 }
@@ -537,7 +622,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{if(e.key==='Tab'&&!sbPin){sbOn=false;$('sb').style.display='none'}keys[e.key.length===1?e.key.toLowerCase():e.key]=false});
 addEventListener('blur',()=>{keys={}});
 const cv=renderer.domElement;let drag=null;
-cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')document.body.classList.add('touch');drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now()};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!document.body.classList.contains('touch')){document.body.classList.add('touch');if(st)hud()}drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now()};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;yaw-=(e.clientX-drag.x)*.006;pitch=Math.max(.05,Math.min(1.15,pitch+(e.clientY-drag.y)*.005));drag.x=e.clientX;drag.y=e.clientY});
 cv.addEventListener('pointerup',e=>{if(!drag||drag.id!==e.pointerId)return;if(e.pointerType==='mouse'&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<6&&performance.now()-drag.t<350)attack();drag=null});
 cv.addEventListener('wheel',e=>{camD=Math.max(4,Math.min(16,camD+e.deltaY*.01));e.preventDefault()},{passive:false});
@@ -936,7 +1021,7 @@ function addLine(who,col,text,cls){chatLines.push({who,col,text,cls,t:16});if(ch
 function sys(t){addLine('',null,t,'sys')}
 function say(h,text,v,delay){if(!h)return;chatQ.push({h,text:fill(text,v),at:st.time+(delay==null?.6+Math.random()*2:delay)})}
 function renderChat(){
-  const L=$('chatLog');L.innerHTML='';const show=chatLines.slice(chatOpen||sbOn?-8:-(innerWidth<=640?3:5));
+  const L=$('chatLog');L.innerHTML='';const tch=document.body.classList.contains('touch'),show=chatLines.slice(chatOpen||sbOn?(tch?-5:-8):(tch?-3:-5));
   for(const c of show){if(!chatOpen&&c.t<=0)continue;const d=document.createElement('div');if(c.cls)d.className=c.cls;
     if(c.who){const b=document.createElement('b');b.style.color=c.col;b.textContent=c.who+': ';d.appendChild(b)}
     d.appendChild(document.createTextNode(c.text));d.style.opacity=chatOpen?1:Math.min(1,c.t/2);L.appendChild(d)}
